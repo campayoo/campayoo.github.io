@@ -22,7 +22,7 @@
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   /* retraso escalonado dentro de una misma rejilla */
-  $$('.skills, .projects, .feat, .big-steps, .cv, .two, .others').forEach(g =>
+  $$('.skills, .projects, .feat, .big-steps, .cv, .two, .others, .obras, .cifras .wrap').forEach(g =>
     $$(':scope > .rv', g).forEach((el, i) => el.style.setProperty('--d', (i % 6) * 0.08 + 's')));
 
   /* aparición al hacer scroll */

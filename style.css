@@ -1,8 +1,9 @@
 /* Pablo Campayo Viñes · web personal */
 :root{
-  --bg:#fbfaf8; --bg-2:#f3f1ec; --ink:#16181d; --ink-2:#5a606b; --ink-3:#8b909a; --line:#e3e0d9;
-  --acc:#e8590c; --dark:#16181d;
+  --bg:#f6f1e7; --bg-2:#eee6d6; --ink:#1b1712; --ink-2:#5d5548; --ink-3:#8c8273; --line:#e0d6c3;
+  --acc:#e8590c; --dark:#1b1712; --papel:#fdfaf3;
   --font:"Schibsted Grotesk","Segoe UI",system-ui,sans-serif;
+  --display:"Bricolage Grotesque","Schibsted Grotesk","Segoe UI",system-ui,sans-serif;
   --mono:"JetBrains Mono",Consolas,monospace;
   --wrap:min(1160px,100% - 48px);
   --ease:cubic-bezier(.2,.75,.2,1);
@@ -13,6 +14,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--font
 img{max-width:100%;display:block}
 a{color:inherit}
 h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em}
+h1,h2{font-family:var(--display);font-optical-sizing:auto}
 p{margin:0 0 1em}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
 .wrap{width:var(--wrap);margin-inline:auto}
@@ -22,7 +24,7 @@ html[lang="es"] .en,html[lang="en"] .es{display:none!important}
 .i{width:1.05em;height:1.05em;flex:none}
 
 /* ---------- barra ---------- */
-.bar{position:sticky;top:0;z-index:40;background:rgba(251,250,248,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .3s}
+.bar{position:sticky;top:0;z-index:40;background:rgba(246,241,231,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .3s}
 .bar.scrolled{border-color:var(--line)}
 .bar .wrap{display:flex;align-items:center;gap:28px;min-height:64px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;font-size:16px}
@@ -32,7 +34,7 @@ html[lang="es"] .en,html[lang="en"] .es{display:none!important}
 .nav a::after{content:"";position:absolute;left:12px;right:12px;bottom:2px;height:2px;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
 .nav a:hover,.nav a[aria-current]{color:var(--ink)}
 .nav a[aria-current]::after{transform:none}
-.lang{font:500 14px var(--font);border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:6px 12px;cursor:pointer;transition:border-color .2s}
+.lang{font:500 14px var(--font);border:1px solid var(--line);background:var(--papel);color:var(--ink);border-radius:6px;padding:6px 12px;cursor:pointer;transition:border-color .2s}
 .lang:hover{border-color:var(--ink)}
 
 /* ---------- botones ---------- */
@@ -54,7 +56,7 @@ html[lang="es"] .en,html[lang="en"] .es{display:none!important}
 .facts dt{font-size:13px;color:var(--ink-3);margin-bottom:2px}
 .facts dd{margin:0;font-weight:600;font-size:15px}
 .route{margin:0}
-.route-in{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:hidden}
+.route-in{background:var(--papel);border:1px solid var(--line);border-radius:12px;padding:14px;overflow:hidden}
 .route svg{width:100%;height:auto;display:block}
 .route .coast{fill:none;stroke:#d8d4cc;stroke-width:2}
 .route .trip{fill:none;stroke:var(--acc);stroke-width:3.5;stroke-linecap:round}
@@ -101,12 +103,12 @@ html[lang="es"] .en,html[lang="en"] .es{display:none!important}
 .meta{margin:12px 0 0;font-size:14px;font-weight:600;color:var(--acc)}
 .timeline .line{display:none}
 .tags{list-style:none;margin:6px 0 0;padding:0;display:flex!important;flex-wrap:wrap;gap:6px}
-.entry .tags li{font-size:13.5px;font-weight:500;color:var(--ink-2);background:#fff;border:1px solid var(--line);border-radius:5px;padding:3px 9px}
+.entry .tags li{font-size:13.5px;font-weight:500;color:var(--ink-2);background:var(--papel);border:1px solid var(--line);border-radius:5px;padding:3px 9px}
 .entry .tags li::before{display:none}
 
 /* habilidades */
 .skills{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
-.skill{padding:22px 22px 24px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff;position:relative;overflow:hidden}
+.skill{padding:22px 22px 24px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--papel);position:relative;overflow:hidden}
 .skill::before{content:"";position:absolute;left:0;top:0;height:3px;width:100%;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .8s var(--ease) calc(var(--d,0s) + .2s)}
 .skill.on::before{transform:none}
 .skill h3{font-size:15px;font-weight:700;margin-bottom:12px}
@@ -130,7 +132,7 @@ html[lang="es"] .en,html[lang="en"] .es{display:none!important}
 .sec.dark{background:var(--dark);color:#eceae6;border-bottom:0}
 .sec.dark .side p{color:#a3a7b0}
 .projects{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
-.proj{--acc:#e8590c;--acc-2:#f6a04d;--acc-ink:#b8410a;background:#fff;color:var(--ink);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.proj{--acc:#e8590c;--acc-2:#f6a04d;--acc-ink:#b8410a;background:var(--papel);color:var(--ink);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
 .proj .art{display:block;position:relative;aspect-ratio:16/8.5;background:var(--acc-2);overflow:hidden}
 .proj .art img,.proj .art svg{width:100%;height:100%;object-fit:cover;display:block}
 .proj .body{padding:22px 24px 24px;display:flex;flex-direction:column;flex:1}
@@ -156,6 +158,7 @@ html[lang="es"] .en,html[lang="en"] .es{display:none!important}
 .p-egg{--acc:#e8590c;--acc-2:#f6a04d;--acc-ink:#b8410a}
 .p-ucl{--acc:#2346d8;--acc-2:#0b1e5b;--acc-ink:#1b3bb8}
 .p-ods{--acc:#13a06f;--acc-2:#0b3b2c;--acc-ink:#0b7a54}
+.p-sw{--acc:#0f8a6c;--acc-2:#0a3a30;--acc-ink:#0b6e56}
 .p-con{--acc:#1f9d5c;--acc-2:#0f1a12;--acc-ink:#157a46}
 /* Pauta (EBAU Trainer): proyecto destacado, ocupa toda la fila */
 .p-pau{--acc:#1d3a8a;--acc-2:#14275e;--acc-ink:#1d3a8a}

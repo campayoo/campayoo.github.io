@@ -16,6 +16,45 @@
   setLang(saved || (/^(es|ca|gl|eu)/i.test(navigator.language || 'es') ? 'es' : 'en'));
   btn && btn.addEventListener('click', () => setLang(root.lang === 'en' ? 'es' : 'en'));
 
+
+  /* ----- scroll suave con inercia (rueda del ratón); táctil y teclado quedan nativos ----- */
+  const suave = { activo: false, to(y) { scrollTo({ top: y, behavior: calm ? 'auto' : 'smooth' }); } };
+  window.__suave = suave;
+  if (!calm && matchMedia('(pointer:fine)').matches) {
+    suave.activo = true;
+    root.classList.add('suave');
+    let meta = scrollY, actual = scrollY, corriendo = false, propio = false;
+    const tope = () => document.documentElement.scrollHeight - innerHeight;
+    const paso = () => {
+      actual += (meta - actual) * 0.075;
+      if (Math.abs(meta - actual) < 0.4) { actual = meta; corriendo = false; }
+      propio = true; scrollTo(0, actual);
+      if (corriendo) requestAnimationFrame(paso);
+    };
+    const arrancar = () => { if (!corriendo) { corriendo = true; requestAnimationFrame(paso); } };
+    addEventListener('wheel', (e) => {
+      if (e.ctrlKey || document.body.classList.contains('menu-abierto') || e.target.closest('[data-scroll-libre]')) return;
+      e.preventDefault();
+      const d = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
+      if (!corriendo) actual = scrollY;
+      meta = Math.max(0, Math.min(tope(), meta + d));
+      arrancar();
+    }, { passive: false });
+    addEventListener('scroll', () => { if (propio) { propio = false; return; } if (!corriendo) meta = actual = scrollY; }, { passive: true });
+    suave.to = (y) => { actual = scrollY; meta = Math.max(0, Math.min(tope(), y)); arrancar(); };
+  }
+  /* las anclas de la misma página usan el mismo scroll */
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href*="#"]'); if (!a || e.defaultPrevented) return;
+    const u = new URL(a.href, location.href);
+    if (u.pathname !== location.pathname || !u.hash) return;
+    const t = document.getElementById(decodeURIComponent(u.hash.slice(1))); if (!t) return;
+    e.preventDefault();
+    const margen = t.hasAttribute('data-ancla') ? -(+t.dataset.ancla || 0) : 64;
+    suave.to(t.getBoundingClientRect().top + scrollY - margen);
+    history.replaceState(null, '', u.hash);
+  });
+
   /* borde de la barra al bajar */
   const bar = $('.bar');
   const onScroll = () => bar && bar.classList.toggle('scrolled', scrollY > 8);

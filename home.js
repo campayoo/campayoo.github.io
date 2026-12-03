@@ -1,60 +1,25 @@
-// Portada: el paseo por las puertas, el menú a pantalla completa y las cifras
+// Portada: la galería blanca de proyectos se recorre en horizontal mientras bajas
 (() => {
   'use strict';
-  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const clamp = (x) => Math.max(0, Math.min(1, x));
-  const suave = (x) => x * x * (3 - 2 * x);
-
-  /* ----- el viaje: la sección mide n × 1,7 pantallas; el escenario se queda fijo y los mundos se suceden ----- */
-  const viaje = $('.viaje'), mundos = $$('[data-mundo]'), rutas = $$('.ruta a'), barra = $('.ruta-barra');
-  const n = mundos.length;
-  let pendiente = false;
-  function pintar() {
-    pendiente = false;
-    const r = viaje.getBoundingClientRect(), vh = innerHeight;
-    if (r.bottom < 0 || r.top > vh) return;
-    const p = clamp(-r.top / (r.height - vh)) * n;          // 0 … n
-    mundos.forEach((m, i) => {
-      const d = p - i;
-      const e = i === 0 ? 1 : suave(clamp((d + 0.3) / 0.3)); // llega desde el fondo
-      const sa = i === n - 1 ? 0 : suave(clamp((d - 0.7) / 0.3)); // pasa a tu lado y se queda atrás
-      m.style.setProperty('--e', e.toFixed(4));
-      m.style.setProperty('--s', sa.toFixed(4));
-      m.style.setProperty('--l', clamp(d).toFixed(4));
-      m.style.zIndex = n - i;
-      m.classList.toggle('vivo', e > 0.001 && sa < 0.999);
-    });
-    const actual = Math.min(n - 1, Math.floor(p + 0.15));
-    rutas.forEach((a, i) => (i === actual ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-    barra?.style.setProperty('--avance', (p / n).toFixed(4));
+  const gal = document.querySelector('.galeria'), pista = gal && gal.querySelector('.galeria-pista');
+  if (!gal || !pista) return;
+  if (calm) { gal.classList.add('estatica'); return; }
+  let actual = 0, meta = 0, corriendo = false;
+  const recorrido = () => Math.max(0, pista.scrollWidth - innerWidth);
+  function medir() {
+    const r = gal.getBoundingClientRect(), total = gal.offsetHeight - innerHeight;
+    const p = Math.max(0, Math.min(1, -r.top / total));
+    meta = p * recorrido();
+    if (!corriendo) { corriendo = true; requestAnimationFrame(paso); }
   }
-  if (viaje && n) {
-    viaje.style.setProperty('--n', n);
-    if (!calm) {
-      const pedir = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(pintar); } };
-      addEventListener('scroll', pedir, { passive: true });
-      addEventListener('resize', pedir);
-      pintar();
-      // la ruta lleva a cada mundo
-      rutas.forEach((a) => a.addEventListener('click', (e) => {
-        e.preventDefault();
-        const k = +a.dataset.ir, alto = viaje.offsetHeight - innerHeight;
-        scrollTo({ top: viaje.offsetTop + ((k + 0.35) / n) * alto, behavior: 'smooth' });
-      }));
-    } else mundos.forEach((m) => m.classList.add('vivo'));
+  function paso() {
+    actual += (meta - actual) * 0.1;
+    if (Math.abs(meta - actual) < 0.3) { actual = meta; corriendo = false; }
+    pista.style.transform = `translate3d(${-actual}px,0,0)`;
+    if (corriendo) requestAnimationFrame(paso);
   }
-
-  /* ----- las cifras cuentan hacia arriba una vez, al verse ----- */
-  const cifras = $$('.cifra b[data-n]');
-  if (!calm && cifras.length) {
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (!e.isIntersecting) return;
-      io.unobserve(e.target);
-      const el = e.target, n = +el.dataset.n, t0 = performance.now(), dur = 1100 + Math.min(n, 400) * 1.5;
-      const paso = (t) => { const k = clamp((t - t0) / dur); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(paso); };
-      el.textContent = '0'; requestAnimationFrame(paso);
-    }), { threshold: 0.6 });
-    cifras.forEach((c) => io.observe(c));
-  }
+  addEventListener('scroll', medir, { passive: true });
+  addEventListener('resize', medir);
+  medir();
 })();

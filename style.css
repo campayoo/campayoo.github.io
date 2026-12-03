@@ -312,3 +312,20 @@ kbd{font:500 13px var(--mono);min-width:28px;height:28px;padding:0 7px;display:i
 }
 
 .doc figure.pic{margin:6px 0 18px}.doc figure.pic img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18)}.doc figure.pic figcaption{margin-top:8px;font-size:.88rem;opacity:.72}
+
+/* ---------- cabecera de proyecto a pantalla completa ---------- */
+.p-hero{position:relative;min-height:calc(100svh - 64px);display:flex;align-items:flex-end;padding:120px 0 clamp(48px,9vh,104px);overflow:hidden;isolation:isolate}
+.p-hero .wrap{display:block}
+.p-hero .wrap>div:first-child{position:relative;z-index:2;max-width:660px}
+.p-hero h1{font-size:clamp(3rem,8vw,6.6rem);line-height:.95;letter-spacing:-.045em;margin-bottom:18px}
+.p-hero .shot{position:absolute;inset:0;z-index:0;border-radius:0;box-shadow:none}
+.p-hero .shot img,.p-hero .shot svg{width:100%;height:100%;object-fit:cover}
+.p-hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(14,10,7,.92) 0%,rgba(14,10,7,.74) 40%,rgba(14,10,7,.1) 76%),linear-gradient(0deg,rgba(14,10,7,.7),rgba(14,10,7,0) 50%)}
+.js .p-hero .wrap>.shot{opacity:1;transform:none;animation:acercar 1.6s var(--ease) both}
+@keyframes acercar{from{transform:scale(1.08)}to{transform:none}}
+.p-sw .p-hero .shot img{object-position:70% 50%}
+@media (max-width:900px){
+  .p-hero{min-height:calc(100svh - 56px);padding-top:90px}
+  .p-hero::after{background:linear-gradient(0deg,rgba(14,10,7,.96) 0%,rgba(14,10,7,.85) 52%,rgba(14,10,7,.2) 100%)}
+}
+@media (prefers-reduced-motion:reduce){.js .p-hero .wrap>.shot{animation:none}}

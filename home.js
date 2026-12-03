@@ -45,21 +45,6 @@
     } else mundos.forEach((m) => m.classList.add('vivo'));
   }
 
-  /* ----- menú a pantalla completa ----- */
-  const btn = $('#menu-btn'), menu = $('#menu');
-  if (btn && menu) {
-    $$('.menu-nav a', menu).forEach((a, i) => a.style.setProperty('--i', i));
-    const abrir = (si) => {
-      btn.setAttribute('aria-expanded', si);
-      document.body.classList.toggle('menu-abierto', si);
-      if (si) { menu.hidden = false; requestAnimationFrame(() => menu.classList.add('abierto')); setTimeout(() => $('.menu-nav a', menu)?.focus(), 250); }
-      else { menu.classList.remove('abierto'); setTimeout(() => { if (!menu.classList.contains('abierto')) menu.hidden = true; }, calm ? 0 : 600); btn.focus(); }
-    };
-    btn.addEventListener('click', () => abrir(btn.getAttribute('aria-expanded') !== 'true'));
-    menu.addEventListener('click', (e) => { if (e.target.closest('a')) abrir(false); });
-    addEventListener('keydown', (e) => { if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') abrir(false); });
-  }
-
   /* ----- las cifras cuentan hacia arriba una vez, al verse ----- */
   const cifras = $$('.cifra b[data-n]');
   if (!calm && cifras.length) {

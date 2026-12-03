@@ -64,4 +64,19 @@
   }
 
   const y = $('#year'); if (y) y.textContent = new Date().getFullYear();
+  /* ----- menú a pantalla completa ----- */
+  const mbtn = $('#menu-btn'), menu = $('#menu');
+  if (mbtn && menu) {
+    $$('.menu-nav a', menu).forEach((a, i) => a.style.setProperty('--i', i));
+    const abrir = (si) => {
+      mbtn.setAttribute('aria-expanded', si);
+      document.body.classList.toggle('menu-abierto', si);
+      if (si) { menu.hidden = false; requestAnimationFrame(() => menu.classList.add('abierto')); setTimeout(() => $('.menu-nav a', menu)?.focus(), 250); }
+      else { menu.classList.remove('abierto'); setTimeout(() => { if (!menu.classList.contains('abierto')) menu.hidden = true; }, calm ? 0 : 600); mbtn.focus(); }
+    };
+    mbtn.addEventListener('click', () => abrir(mbtn.getAttribute('aria-expanded') !== 'true'));
+    menu.addEventListener('click', (e) => { if (e.target.closest('a')) abrir(false); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && mbtn.getAttribute('aria-expanded') === 'true') abrir(false); });
+  }
+
 })();

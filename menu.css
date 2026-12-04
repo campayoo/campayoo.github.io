@@ -54,3 +54,8 @@ body.menu-abierto .estado{color:#c9bfae}
   .menu{transition:none}
   .menu-nav a{opacity:1;transform:none}
 }
+/* botón de CV en la barra (sustituye al menú) */
+.bar-cv{display:inline-flex;align-items:center;height:38px;padding:0 17px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap;transition:background .25s var(--ease)}
+.bar-cv:hover{background:var(--acc);color:#fff}
+@media (max-width:480px){.bar-cv{height:34px;padding:0 13px;font-size:13px}}
+html[lang="es"] .cv-en,html[lang="en"] .cv-es{display:none!important}

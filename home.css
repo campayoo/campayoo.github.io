@@ -76,46 +76,54 @@ html[lang="es"] .cv-en,html[lang="en"] .cv-es{display:none!important}
 .pr-kicker{font-weight:700;color:var(--acc);margin:0 0 12px}
 .pr-intro h2{font-size:clamp(3rem,8vw,7rem);line-height:.92;letter-spacing:-.045em;margin:0 0 18px}
 .pr-intro p:last-child{color:var(--ink-2);font-size:1.1rem}
-/* 1 · las salas de color: una por proyecto, se cambian al bajar */
-.salas{position:relative;height:calc(var(--salas) * 115vh + 100vh)}
-.salas-escena{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--fondo,#b9500d);transition:background-color .2s linear}
-.sala{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:4vw;padding:90px max(24px,calc((100% - var(--wrap)) / 2)) 150px;color:#fff;visibility:hidden}
-.sala.viva{visibility:visible}
-.sala-fondo{position:absolute;inset:0;opacity:var(--a,0);pointer-events:none}
-.sala-remolino{width:100%;height:100%}
-.sala-remolino path{fill:none;stroke:var(--c2);stroke-width:120;stroke-linecap:round;opacity:.9}
-.sala-texto{position:relative;max-width:560px;opacity:var(--t,0);transform:translateY(calc(var(--d,0) * -90px))}
-.sala-tipo{margin:0 0 12px;font-weight:700;opacity:.85}
-.sala h3{margin:0 0 18px;font:800 clamp(3.2rem,7.4vw,7rem)/.9 var(--display);letter-spacing:-.045em;color:#fff}
-.sala-desc{margin:0 0 20px;font-size:clamp(1.02rem,1.2vw,1.15rem);line-height:1.55;max-width:46ch}
-.sala-tec{list-style:none;margin:0 0 26px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.sala-tec li{padding:6px 13px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);font-size:14px;font-weight:600}
-.sala-btn{background:#fff;color:var(--c);border-color:#fff}
-.sala-btn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
-.sala-producto{position:relative;justify-self:center;opacity:var(--t,0);transform:translateY(calc(var(--d,0) * -55vh)) rotate(calc(var(--d,0) * -14deg)) scale(calc(1 - var(--ad,0) * .12))}
-.producto{display:block;width:min(46vw,640px);aspect-ratio:16/10;border-radius:24px;overflow:hidden;border:7px solid #fff;box-shadow:0 50px 80px -30px rgba(0,0,0,.55);transform:perspective(1400px) rotateY(-14deg) rotateZ(3deg);background:#fff}
-.producto img,.producto svg{width:100%;height:100%;object-fit:cover;display:block}
-.pegatina{position:absolute;padding:10px 16px;border-radius:999px;background:#fff;color:var(--c);font:800 15px var(--display);box-shadow:0 14px 30px -12px rgba(0,0,0,.45);white-space:nowrap;animation:flota 5s ease-in-out infinite}
-.pegatina.p0{left:-6%;top:6%;rotate:-8deg}
-.pegatina.p1{right:-4%;top:40%;rotate:6deg;animation-delay:-1.6s}
-.pegatina.p2{left:8%;bottom:-4%;rotate:-3deg;animation-delay:-3.2s}
-@keyframes flota{50%{translate:0 -10px}}
-.selector{position:absolute;z-index:2;left:max(24px,calc((100% - var(--wrap)) / 2));bottom:28px;color:#fff}
-.selector p{margin:0 0 10px;font:800 15px var(--display)}
-.selector ol{list-style:none;margin:0;padding:0;display:flex;gap:10px}
-.selector a{display:block;width:96px;color:#fff;text-decoration:none;font-size:12.5px;font-weight:600;opacity:.75;transition:opacity .3s,transform .3s}
-.selector a:hover{opacity:1;transform:translateY(-3px)}
-.selector a[aria-current]{opacity:1}
-.selector img,.selector svg{display:block;width:96px;height:60px;object-fit:cover;border-radius:12px;border:3px solid transparent;margin-bottom:6px;transition:border-color .3s}
-.selector a[aria-current] img,.selector a[aria-current] svg{border-color:#fff}
+/* 1 · como en YAAS: degradado con palabra gigante → las tarjetas entran volando → fila → la central crece y es la sala del proyecto */
+.yaas{position:relative;height:520vh}
+.yaas-escena{position:sticky;top:0;height:100svh;overflow:hidden;color:#fff}
+.yaas-degradado{position:absolute;inset:0;pointer-events:none;background:radial-gradient(55% 60% at 12% 18%,#ffb0a8 0%,rgba(255,176,168,0) 70%),radial-gradient(50% 55% at 88% 22%,#ff6a3d 0%,rgba(255,106,61,0) 70%),radial-gradient(60% 60% at 70% 95%,#ffcf6b 0%,rgba(255,207,107,0) 70%),radial-gradient(50% 50% at 20% 90%,#ff9a4d 0%,rgba(255,154,77,0) 70%),#ff8a52;opacity:calc(1 - var(--f,0))}
+.yaas-color{position:absolute;inset:0;pointer-events:none;background:var(--color,#c2530c);color:var(--claro,#d9661a);opacity:var(--f,0);transition:background-color .7s var(--ease),color .7s var(--ease)}
+.ondas{width:100%;height:100%}
+.yaas-hero{position:absolute;inset:0;opacity:calc(1 - var(--h,0));pointer-events:none}
+.palabrota{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%) scale(calc(1 + var(--h,0) * .15));margin:0;text-align:center;font:800 clamp(4.6rem,17.5vw,19rem)/.8 var(--display);letter-spacing:-.065em;color:#fff;font-variation-settings:"wdth" 75}
+.yaas-hero-txt{position:absolute;left:max(24px,calc((100% - var(--wrap)) / 2));bottom:clamp(26px,6vh,56px);max-width:34ch;margin:0;font-weight:600;font-size:15.5px;line-height:1.45}
+.yaas-ver{position:absolute;right:max(24px,calc((100% - var(--wrap)) / 2));bottom:clamp(26px,6vh,56px);pointer-events:auto}
+.pildora{display:inline-flex;align-items:center;gap:6px;padding:12px 20px;border-radius:999px;background:#fff;color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;box-shadow:0 10px 24px -12px rgba(0,0,0,.35);transition:transform .25s var(--ease),background .25s}
+.pildora:hover{transform:translateY(-2px)}
+.yaas-fila-tit{position:absolute;left:0;right:0;top:clamp(80px,13vh,130px);margin:0;text-align:center;font:800 clamp(2.2rem,4.8vw,4.6rem)/1 var(--display);letter-spacing:-.045em;opacity:var(--fila,0);transform:translateY(calc((1 - var(--fila,0)) * 30px))}
+.latas{position:absolute;left:50%;top:56%;width:0;height:0}
+.lata{position:absolute;left:-115px;top:-185px;width:230px;height:370px;border-radius:28px;overflow:hidden;background:#fff;box-shadow:0 40px 60px -28px rgba(0,0,0,.55);will-change:transform;display:flex;flex-direction:column}
+.lata-nombre{flex:none;padding:16px 10px 12px;text-align:center;font:800 23px/1 var(--display);letter-spacing:-.03em;color:var(--c)}
+.lata img,.lata svg{flex:1;width:100%;min-height:0;object-fit:cover;display:block}
+.latas.cambiando .lata{transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .5s}
+.flecha{position:absolute;top:56%;width:54px;height:54px;margin-top:-27px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font:400 34px/1 var(--display);cursor:pointer;opacity:var(--flechas,0);pointer-events:none;transition:background .25s}
+.flecha.izq{left:calc(50% - 250px)}.flecha.der{right:calc(50% - 250px)}
+.flecha:hover{background:rgba(255,255,255,.32)}
+.yaas-escena.con-flechas .flecha{pointer-events:auto}
+.detalles{position:absolute;left:max(24px,calc((100% - var(--wrap)) / 2));top:44%;transform:translateY(-50%);width:min(540px,42vw);opacity:var(--det,0);pointer-events:none}
+.yaas-escena.en-detalle .detalles,.yaas-escena.en-detalle .elige{pointer-events:auto}
+.detalle{position:absolute;left:0;right:0;top:0;transform:translateY(-50%) translateY(16px);opacity:0;visibility:hidden;transition:opacity .45s var(--ease),transform .6s var(--ease),visibility .6s}
+.detalle.activo{opacity:1;visibility:visible;transform:translateY(-50%);transition-delay:.15s}
+.detalle-tipo{margin:0 0 10px;font-weight:700;opacity:.85}
+.detalle h3{margin:0 0 18px;font:800 clamp(3rem,6.6vw,6.4rem)/.88 var(--display);letter-spacing:-.05em;text-transform:uppercase;font-variation-settings:"wdth" 80;color:#fff}
+.detalle-txt{margin:0 0 18px;font-size:clamp(1rem,1.15vw,1.12rem);line-height:1.55;max-width:44ch}
+.detalle-tec{list-style:none;margin:0 0 24px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.detalle-tec li{padding:6px 13px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);font-size:14px;font-weight:600}
+.elige{position:absolute;left:max(24px,calc((100% - var(--wrap)) / 2));bottom:clamp(22px,4.5vh,40px);opacity:var(--det,0);pointer-events:none}
+.elige p{margin:0 0 10px;font:800 16px var(--display);letter-spacing:-.01em}
+.elige ol{list-style:none;margin:0;padding:0;display:flex;gap:10px}
+.elige button{width:68px;height:76px;padding:7px;border:0;border-radius:16px;background:rgba(255,255,255,.14);cursor:pointer;transition:background .3s,transform .3s}
+.elige button:hover{transform:translateY(-3px)}
+.elige button[aria-current]{background:rgba(255,255,255,.92)}
+.mini{display:block;width:100%;height:100%;border-radius:10px;overflow:hidden;border:2px solid #fff}
+.mini img,.mini svg{width:100%;height:100%;object-fit:cover;display:block}
 /* 2 · la lámina blanca sube y tapa la sala; dentro, el carrusel en arco */
 .lamina{position:relative;z-index:3;margin-top:-100vh;height:250vh;background:#fff;border-radius:50% 50% 0 0 / 120px 120px 0 0}
 .lamina-escena{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,3vh,34px);padding-top:56px}
-.lamina-tit{margin:0;text-align:center;font:800 clamp(2.2rem,4.6vw,4.2rem)/1 var(--display);letter-spacing:-.04em;max-width:16ch}
-.lamina-tit .naranja{color:var(--acc)}
-.arco{position:relative;width:100%;height:clamp(220px,34vh,320px);perspective:1700px}
-.arco-anillo{position:absolute;left:50%;top:50%;transform-style:preserve-3d;transform:translateZ(1150px) rotateY(var(--giro,0deg))}
-.arco-carta{position:absolute;left:-140px;top:-95px;width:280px;height:190px;border-radius:20px;overflow:hidden;background:#222;text-decoration:none;transform:rotateY(calc(var(--i) * 15deg)) translateZ(-1150px);box-shadow:0 24px 40px -22px rgba(0,0,0,.5);backface-visibility:hidden}
+.lamina-tit{margin:0;text-align:center;font:800 clamp(2.1rem,4.4vw,4.1rem)/1.02 var(--display);letter-spacing:-.04em;max-width:19ch;color:var(--ink)}
+.lamina-tit em{font-style:normal;color:var(--acc)}
+.lamina-tit .pal{opacity:var(--o,.12);transition:opacity .2s linear}
+.arco{position:relative;width:100%;height:clamp(230px,36vh,330px);perspective:1000px}
+.arco-anillo{position:absolute;left:50%;top:50%;transform-style:preserve-3d;transform:translateZ(1300px) rotateY(var(--giro,0deg))}
+.arco-carta{position:absolute;left:-150px;top:-100px;width:300px;height:200px;border-radius:20px;overflow:hidden;background:#222;text-decoration:none;transform:rotateY(calc(var(--i) * 13deg)) translateZ(-1300px);box-shadow:0 24px 40px -22px rgba(0,0,0,.5);backface-visibility:hidden}
 .arco-carta img,.arco-carta svg{width:100%;height:100%;object-fit:cover;display:block}
 .arco-carta b{position:absolute;left:12px;bottom:10px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--ink);font-size:13px}
 .lamina-pie{margin:0;max-width:44ch;text-align:center;color:var(--ink-2);font-weight:500}
@@ -130,7 +138,8 @@ html[lang="es"] .cv-en,html[lang="en"] .cv-es{display:none!important}
 .escena-txt > span{font-size:clamp(1rem,1.3vw,1.2rem);opacity:.9}
 /* 4 · lámina de color: por qué encajo */
 .porque{position:relative;z-index:3;margin-top:-100vh;padding:clamp(120px,18vh,180px) 0 clamp(80px,12vh,130px);background:radial-gradient(90% 60% at 20% 10%,#ffd2a3 0%,rgba(255,210,163,0) 60%),linear-gradient(160deg,#ffae66 0%,#ff7f3a 45%,#e8590c 100%);border-radius:50% 50% 0 0 / 110px 110px 0 0;color:#fff}
-.porque h2{text-align:center;font:800 clamp(2.4rem,5.4vw,4.8rem)/1 var(--display);letter-spacing:-.04em;margin:0 auto clamp(40px,7vh,70px);max-width:14ch;color:#fff}
+.porque h2{text-align:center;font:800 clamp(2.4rem,5.4vw,4.8rem)/1 var(--display);letter-spacing:-.04em;margin:0 auto 14px;max-width:14ch;color:#fff}
+.porque-sub{text-align:center;margin:0 auto clamp(40px,7vh,70px);font-weight:600;font-size:1.1rem}
 .razones{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:start}
 .razon{background:#fffaf3;color:var(--ink);border-radius:24px;padding:28px 24px;box-shadow:0 30px 50px -30px rgba(120,40,0,.55)}
 .razon:nth-child(2n){margin-top:56px}
@@ -157,16 +166,24 @@ html[lang="es"] .cv-en,html[lang="en"] .cv-es{display:none!important}
   .ficha.activo{transform:none}
   .ficha h3{font-size:1.3rem}
   .ficha-puntos{font-size:14px}
-  .sala{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:center;gap:28px;padding:80px 22px 170px}
-  .sala h3{font-size:clamp(2.6rem,13vw,4rem);margin-bottom:12px}
-  .sala-desc{font-size:15px;margin-bottom:14px}
-  .sala-tec{margin-bottom:16px}
-  .sala-producto{order:-1}
-  .producto{width:78vw}
-  .pegatina{font-size:12.5px;padding:7px 12px}
-  .selector a,.selector img,.selector svg{width:64px}
-  .selector img,.selector svg{height:42px}
-  .selector b{display:none}
+  .yaas{height:560vh}
+  .palabrota{font-size:clamp(3.6rem,19vw,6rem)}
+  .yaas-hero-txt{right:24px;bottom:96px;font-size:14.5px}
+  .yaas-ver{left:24px;right:auto;bottom:34px}
+  .yaas-fila-tit{top:96px;font-size:2rem;padding:0 20px}
+  .lata{left:-80px;top:-128px;width:160px;height:256px;border-radius:20px}
+  .lata-nombre{font-size:16px;padding:11px 6px 8px}
+  .flecha{display:none}
+  .detalles{left:20px;right:20px;width:auto;top:auto;bottom:118px;transform:none}
+  .detalle{top:auto;bottom:0;transform:translateY(16px)}
+  .detalle.activo{transform:none}
+  .detalle h3{font-size:2.6rem;margin-bottom:10px}
+  .detalle-txt{font-size:14.5px;margin-bottom:12px}
+  .detalle-tec{margin-bottom:14px}
+  .detalle-tec li{font-size:12.5px;padding:4px 10px}
+  .elige{left:20px;bottom:18px}
+  .elige p{display:none}
+  .elige button{width:52px;height:58px;padding:5px;border-radius:12px}
   .arco-carta{width:200px;height:136px;left:-100px;top:-68px}
   .razones{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
   .razon{padding:20px 16px}
@@ -179,12 +196,13 @@ html[lang="es"] .cv-en,html[lang="en"] .cv-es{display:none!important}
 @media (prefers-reduced-motion:reduce){
   .ld{animation:none;opacity:1;transform:none}
   .bajar i::after,.pegatina{animation:none}
-  .salas{height:auto}
-  .salas-escena{position:relative;height:auto;overflow:visible;background:none}
-  .sala{position:relative;visibility:visible;min-height:90vh;background:var(--c)}
-  .sala-fondo{opacity:1}
-  .sala-texto,.sala-producto{opacity:1;transform:none}
-  .selector{display:none}
+  .yaas{height:auto}
+  .yaas-escena{position:relative;height:auto;min-height:100vh;padding:120px 0 140px}
+  .yaas-hero,.latas,.flecha,.yaas-fila-tit{display:none}
+  .yaas-color{opacity:1}
+  .detalles,.elige{opacity:1;pointer-events:auto}
+  .detalles{position:relative;left:auto;top:auto;transform:none;margin:0 auto;width:var(--wrap);min-height:380px}
+  .elige{position:relative;left:auto;bottom:auto;width:var(--wrap);margin:30px auto 0}
   .lamina{margin-top:0;height:auto;padding:90px 0}
   .lamina-escena{position:relative;height:auto}
   .arco{height:auto;perspective:none}

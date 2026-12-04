@@ -53,9 +53,9 @@ const PARADAS = [
   { z: 3, lado: 0 },
   { z: -8, lado: -1, sala: 0, premio: 'smr', placa: ['Técnico en Sistemas y Redes', 'Systems & Networks Technician', '2023 – 2025'] },
   { z: -18, lado: 1, sala: 0, premio: 'dam', placa: ['Desarrollo de Apps Multiplataforma', 'Cross-Platform App Development', '2025 – 2027'] },
-  { z: -30, lado: -1, sala: 1, premio: 'atenas', placa: ['CrowdPolicy · Atenas', 'CrowdPolicy · Athens', '160 h'] },
-  { z: -40, lado: 1, sala: 1, premio: 'turia', placa: ['RS Turia · Riba-roja', 'RS Turia · Riba-roja', '220 h'] },
-  { z: -50, lado: -1, sala: 1, premio: 'equipo', placa: ['McDonald’s A7 · Torrent', 'McDonald’s A7 · Torrent', '2025 – hoy'] },
+  { z: -30, lado: -1, sala: 1, premio: 'atenas', placa: ['CrowdPolicy · Atenas', 'CrowdPolicy · Athens', ['Desarrollo web · 160 h', 'Web development · 160 h']] },
+  { z: -40, lado: 1, sala: 1, premio: 'turia', placa: ['RS Turia · Recambios', 'RS Turia · Car parts', ['Técnico TIC · 220 h', 'IT technician · 220 h']] },
+  { z: -50, lado: -1, sala: 1, premio: 'equipo', placa: ['McDonald’s A7 · Entrenador', 'McDonald’s A7 · Trainer', '2025 – hoy'] },
   { z: -62, lado: 1, sala: 2, premio: 'idiomas', placa: ['Inglés B2 · Cambridge', 'English B2 · Cambridge', 'ES · VA · EN · FR'] },
   { z: -72, lado: -1, sala: 2, premio: 'ccna', placa: ['CCNA 1 · Cisco', 'CCNA 1 · Cisco', 'Networking Academy'] },
   { z: -84, lado: 1, sala: 3, premio: 'skills', placa: ['Java · Kotlin · SQL · C', 'Java · Kotlin · SQL · C', 'Git · Linux · WordPress'] },
@@ -214,7 +214,7 @@ function alcoba(p) {
     c.strokeStyle = 'rgba(80,50,10,.45)'; c.lineWidth = 4; rr(c, 14, 14, w - 28, h - 28, 12); c.stroke();
     c.fillStyle = '#3b2608'; c.textAlign = 'center';
     c.font = `800 62px ${FD}`; centrado(c, es(p.placa[0], p.placa[1]), w / 2, 118, w - 70);
-    c.font = `600 40px ${FB}`; c.fillText(p.placa[2].replace('hoy', es('hoy', 'now')), w / 2, 196);
+    c.font = `600 40px ${FB}`; c.fillText(Array.isArray(p.placa[2]) ? es(p.placa[2][0], p.placa[2][1]) : p.placa[2].replace('hoy', es('hoy', 'now')), w / 2, 196);
   });
   const placa = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.34), mat('#ffffff', { map: tp, metalness: 0.6, roughness: 0.35 }));
   placa.position.set(0, 0.66, 1.452); g.add(placa);
@@ -291,29 +291,88 @@ const PREMIOS = {
     g.add(birrete);
   },
   atenas(g) {
-    medalla(g, (c, w) => {
-      const x = w / 2; c.fillRect(x - 78, 126, 156, 18); c.fillRect(x - 64, 144, 128, 12);
-      for (let i = 0; i < 4; i++) c.fillRect(x - 54 + i * 32, 160, 14, 120);
-      c.fillRect(x - 70, 284, 140, 16);
-    }, '160 h');
+    g.scale.setScalar(1.4);
+    // Atenas: un Partenón en miniatura, el portátil con el portal turístico y la tarjeta de embarque
+    const marmol = mat('#f6f1e6', { roughness: 0.5 });
+    const t = new THREE.Group(); t.position.set(-0.2, 0, -0.12); t.rotation.y = 0.35;
+    for (const [w, h, d, y] of [[0.5, 0.025, 0.3, 0.0125], [0.46, 0.025, 0.26, 0.0375]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), marmol); m.position.y = y; t.add(m); }
+    for (const z of [-0.1, 0.1]) for (let i = 0; i < 6; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.016, 0.19, 12), marmol); c.position.set(-0.19 + i * 0.076, 0.145, z); t.add(c); }
+    const arq = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.035, 0.25), marmol); arq.position.y = 0.257; t.add(arq);
+    const fr = new THREE.Shape(); fr.moveTo(-0.24, 0); fr.lineTo(0.24, 0); fr.lineTo(0, 0.07); fr.lineTo(-0.24, 0);
+    const fronton = new THREE.Mesh(new THREE.ExtrudeGeometry(fr, { depth: 0.25, bevelEnabled: false }), marmol); fronton.position.set(0, 0.274, -0.125); t.add(fronton);
+    g.add(t);
+    const port = new THREE.Group(); port.position.set(0.24, 0, 0.1); port.rotation.y = -0.45;
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.015, 0.23), mat('#c9ccd1', { metalness: 0.7, roughness: 0.3 })); base.position.y = 0.0075; port.add(base);
+    const tapa = new THREE.Group(); tapa.position.set(0, 0.015, -0.115); tapa.rotation.x = -0.3;
+    tapa.add((() => { const _m = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.01), mat('#c9ccd1', { metalness: 0.7, roughness: 0.3 })); _m.position.copy(new THREE.Vector3(0, 0.11, 0)); return _m; })());
+    const web = tex(680, 430, (c, w, h) => {
+      c.fillStyle = '#fff'; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#1d4e89'; c.fillRect(0, 0, w, 170); c.fillStyle = '#fff'; c.font = `800 54px ${FD}`; c.fillText(es('Descubre Atenas', 'Discover Athens'), 34, 92); c.font = `600 26px ${FB}`; c.fillText(es('Guía, noticias y cuestionarios', 'Guide, news and quizzes'), 36, 136);
+      c.fillStyle = '#e3e8ef'; for (let i = 0; i < 3; i++) { rr(c, 34 + i * 150, 200, 132, 92, 12); c.fill(); }
+      c.fillStyle = '#d0d6de'; c.fillRect(34, 318, 300, 14); c.fillRect(34, 346, 240, 14);
+      c.fillStyle = C.naranja; rr(c, w - 300, h - 112, 266, 76, 38); c.fill(); c.fillStyle = '#fff'; c.font = `700 26px ${FB}`; c.fillText(es('¿En qué te ayudo?', 'How can I help?'), w - 278, h - 64);
+    });
+    const pant = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.2), new THREE.MeshBasicMaterial({ map: web, toneMapped: false })); pant.position.set(0, 0.11, 0.0055); tapa.add(pant);
+    port.add(tapa); g.add(port);
+    const billete = tex(600, 240, (c, w, h) => {
+      c.fillStyle = '#fffdf7'; rr(c, 0, 0, w, h, 18); c.fill(); c.fillStyle = '#1d4e89'; c.fillRect(0, 0, w, 54);
+      c.fillStyle = '#fff'; c.font = `800 28px ${FB}`; c.fillText(es('TARJETA DE EMBARQUE', 'BOARDING PASS'), 24, 37);
+      c.fillStyle = C.tinta; c.font = `800 76px ${FD}`; c.fillText('VLC', 24, 150); c.fillText('ATH', 330, 150);
+      c.fillStyle = C.naranja; c.font = `800 52px ${FD}`; c.fillText('→', 222, 146);
+      c.fillStyle = C.tinta2; c.font = `600 24px ${FB}`; c.fillText(es('Prácticas · marzo 2025', 'Internship · March 2025'), 24, 206);
+      c.setLineDash([8, 8]); c.strokeStyle = '#c9b48e'; c.lineWidth = 3; c.beginPath(); c.moveTo(w - 70, 60); c.lineTo(w - 70, h); c.stroke();
+    });
+    const pase = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.12), mat('#ffffff', { map: billete, roughness: 0.6 }));
+    pase.rotation.set(-Math.PI / 2 + 0.06, 0, 0.25); pase.position.set(-0.18, 0.006, 0.24); g.add(pase);
   },
   turia(g) {
-    medalla(g, (c, w) => {
-      c.save(); c.translate(w / 2, 214); c.rotate(-0.7);
-      c.fillRect(-14, -10, 28, 150);
-      c.beginPath(); c.arc(0, -40, 46, 0, 7); c.fill();
-      c.fillStyle = '#d6a24a'; c.fillRect(-16, -100, 32, 60);
-      c.restore();
-    }, '220 h');
+    g.scale.setScalar(1.4);
+    // RS Turia (recambios de automóvil): un disco de freno con su pinza y el monitor con la web de reservas
+    const disco = new THREE.Group(); disco.position.set(-0.2, 0.25, -0.02); disco.rotation.y = 0.4;
+    const acero = mat('#a9aeb5', { metalness: 1, roughness: 0.32 });
+    const d = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.026, 56), acero); d.rotation.x = Math.PI / 2; disco.add(d);
+    const buje = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.06, 40), mat('#6f747b', { metalness: 1, roughness: 0.4 })); buje.rotation.x = Math.PI / 2; disco.add(buje);
+    for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5; const tor = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.07, 12), mat('#2a2622', { metalness: 0.6 })); tor.rotation.x = Math.PI / 2; tor.position.set(Math.cos(a) * 0.05, Math.sin(a) * 0.05, 0); disco.add(tor); }
+    for (let i = 0; i < 18; i++) { const a = i * Math.PI * 2 / 18; const ag = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.03, 8), mat('#3a3d42')); ag.rotation.x = Math.PI / 2; ag.position.set(Math.cos(a) * (0.13 + (i % 2) * 0.03), Math.sin(a) * (0.13 + (i % 2) * 0.03), 0); disco.add(ag); }
+    const pinza = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.035, 12, 24, 1.1), mat('#c8321f', { roughness: 0.35, metalness: 0.3 })); pinza.rotation.z = 0.25; pinza.scale.z = 1.6; disco.add(pinza);
+    g.add(disco);
+    const soporte = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, 0.12), mat('#2a2622')); soporte.position.set(-0.2, 0.02, -0.02); g.add(soporte);
+    const mon = new THREE.Group(); mon.position.set(0.24, 0, 0.06); mon.rotation.y = -0.4;
+    const pie = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.012, 24), mat('#2a2622')); pie.position.y = 0.006; mon.add(pie);
+    const brazo = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.12, 0.02), mat('#2a2622')); brazo.position.y = 0.07; mon.add(brazo);
+    mon.add((() => { const _m = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.21, 0.018), mat('#2a2622', { roughness: 0.4 })); _m.position.copy(new THREE.Vector3(0, 0.23, 0)); return _m; })());
+    const cal = tex(660, 400, (c, w, h) => {
+      c.fillStyle = '#fbf7ef'; c.fillRect(0, 0, w, h); c.fillStyle = C.tinta; c.font = `800 40px ${FD}`; c.fillText(es('Reservas del personal', 'Staff bookings'), 28, 58);
+      for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) { c.fillStyle = (i * 3 + j) % 5 === 1 ? C.naranja : '#ece2cf'; rr(c, 28 + i * 122, 92 + j * 74, 108, 60, 10); c.fill(); }
+    });
+    const sc = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.19), new THREE.MeshBasicMaterial({ map: cal, toneMapped: false })); sc.position.set(0, 0.23, 0.0095); mon.add(sc);
+    g.add(mon);
   },
   equipo(g) {
-    const oro = ORO();
-    const perfil = [[0.0, 0], [0.12, 0], [0.12, 0.03], [0.05, 0.05], [0.035, 0.16], [0.03, 0.2], [0.07, 0.24], [0.17, 0.32], [0.2, 0.44], [0.205, 0.56], [0.19, 0.57]].map(([x, y]) => new THREE.Vector2(x, y));
-    const copa = new THREE.Mesh(new THREE.LatheGeometry(perfil, 48), oro); copa.position.y = 0.16; g.add(copa);
-    for (const s of [-1, 1]) { const asa = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.014, 10, 24, Math.PI * 1.2), oro); asa.position.set(s * 0.215, 0.62, 0); asa.rotation.z = s > 0 ? -0.6 : Math.PI + 0.6; g.add(asa); }
-    const peana = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.26), mat('#2a1d14', { roughness: 0.5 })); peana.position.y = 0.08; g.add(peana);
-    const t = tex(300, 120, (c, w) => { c.fillStyle = '#e9c27a'; c.fillRect(0, 0, w, 120); c.fillStyle = '#3b2608'; c.textAlign = 'center'; c.font = `800 44px ${FD}`; c.fillText(es('Entrenador', 'Trainer'), w / 2, 76); });
-    const chapa = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.08), mat('#ffffff', { map: t, metalness: 0.5, roughness: 0.35 })); chapa.position.set(0, 0.08, 0.131); g.add(chapa);
+    g.scale.setScalar(1.4);
+    // McDonald's: la chapa de ENTRENADOR (blanca con franja roja) y la gorra azul marino con ribete amarillo
+    const chapaT = tex(700, 250, (c, w, h) => {
+      c.fillStyle = '#fbfbf8'; rr(c, 0, 0, w, h, 26); c.fill();
+      c.fillStyle = '#d6201f'; c.beginPath(); c.roundRect(0, h * 0.6, w, h * 0.4, [0, 0, 26, 26]); c.fill();
+      c.fillStyle = C.tinta; c.font = `800 74px ${FD}`; c.textAlign = 'center'; c.fillText('PABLO', w / 2, 112);
+      c.fillStyle = '#fff'; c.font = `800 60px ${FB}`; centrado(c, es('ENTRENADOR', 'TRAINER'), w / 2, h - 30, w - 60);
+    });
+    const blanco = mat('#f4f4f0', { roughness: 0.3 });
+    const chapa = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.165, 0.012), [blanco, blanco, blanco, blanco, mat('#ffffff', { map: chapaT, roughness: 0.25 }), blanco]);
+    chapa.position.set(0.08, 0.11, 0.17); chapa.rotation.set(-0.08, -0.12, 0); g.add(chapa);
+    const atril = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.025, 0.08), new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: 0.35, roughness: 0.05 })); atril.position.set(0.08, 0.0125, 0.18); atril.rotation.y = -0.12; g.add(atril);
+    const marino = mat('#1c2541', { roughness: 0.85 });
+    const gorra = new THREE.Group(); gorra.position.set(-0.12, 0.13, -0.12); gorra.rotation.set(0.15, 0.5, 0);
+    const peanaG = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.13, 32), mat('#efe6d4', { roughness: 0.4 })); peanaG.position.set(-0.12, 0.065, -0.12); g.add(peanaG);
+    const copa = new THREE.Mesh(new THREE.SphereGeometry(0.15, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), marino); copa.scale.set(1, 0.82, 1.08); gorra.add(copa);
+    const boton = new THREE.Mesh(new THREE.SphereGeometry(0.014, 12, 8), marino); boton.position.y = 0.123; gorra.add(boton);
+    const vis = new THREE.Shape(); vis.absellipse(0, 0, 0.15, 0.17, Math.PI, 2 * Math.PI, false); vis.lineTo(-0.15, 0);
+    const visera = new THREE.Mesh(new THREE.ExtrudeGeometry(vis, { depth: 0.012, bevelEnabled: false, curveSegments: 32 }), marino);
+    visera.rotation.x = Math.PI / 2 - 0.12; visera.position.set(0, 0.018, 0.05); gorra.add(visera);
+    const pts = []; for (let i = 0; i <= 32; i++) { const a = Math.PI + (i / 32) * Math.PI; pts.push(new THREE.Vector3(Math.cos(a) * 0.15, -Math.sin(a) * 0.17, 0)); }
+    const ribete = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 64, 0.007, 8), mat('#f2b705', { roughness: 0.5 }));
+    ribete.rotation.x = Math.PI / 2 - 0.12; ribete.position.set(0, 0.026, 0.05); gorra.add(ribete);
+    g.add(gorra);
   },
   idiomas(g) {
     const t = tex(700, 500, (c, w, h) => {

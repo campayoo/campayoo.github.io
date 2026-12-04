@@ -1,6 +1,5 @@
 // Portada: el scroll de los proyectos, copiado del de YAAS.
-// 1) hero con palabra gigante, tarjetas que entran volando, fila y sala del proyecto; 2) lámina blanca con carrusel en arco,
-// 3) escenas a pantalla completa que se apilan.
+// 1) hero con palabra gigante, tarjetas que entran volando, carrusel en fila y sala del proyecto.
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -83,66 +82,8 @@
     if (esc.classList.contains('con-flechas') && !esc.classList.contains('en-detalle')) elegir(actual + 1);
   }, 2600);
 
-  /* titular de la lámina: se rellena palabra a palabra */
-  const tit = $('.lamina-tit');
-  (function trocear(n) {
-    [...n.childNodes].forEach((c) => {
-      if (c.nodeType === 3 && c.textContent.trim()) {
-        const frag = document.createDocumentFragment();
-        c.textContent.split(/(\s+)/).forEach((p) => { if (!p) return; if (/^\s+$/.test(p)) frag.append(p); else { const s = document.createElement('span'); s.className = 'pal'; s.textContent = p; frag.append(s); } });
-        c.replaceWith(frag);
-      } else if (c.nodeType === 1) trocear(c);
-    });
-  })(tit);
-  const grupos = [...tit.querySelectorAll(':scope > .es, :scope > .en')].map((g) => [...g.querySelectorAll('.pal')]);
-
-  /* ---------- 2 · lámina con carrusel en arco ---------- */
-  const lamina = $('.lamina'), anillo = $('.arco-anillo'), cartas = $$('.arco-carta');
-  const PASO = 13, m = cartas.length;
-  cartas.forEach((c, k) => c.style.setProperty('--i', k));
-  function pintarArco() {
-    const r = lamina.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > innerHeight) return;
-    const q = clamp(-r.top / (lamina.offsetHeight - innerHeight));
-    const giro = -(2 + q * (m - 5)) * PASO;
-    grupos.forEach((g) => g.forEach((p, j) => p.style.setProperty('--o', (0.12 + 0.88 * clamp((q * 2.6 + 0.35) * g.length - j)).toFixed(3))));
-    anillo.style.setProperty('--giro', giro.toFixed(2) + 'deg');
-    cartas.forEach((c, k) => {
-      const ang = Math.abs(k * PASO + giro);
-      c.style.opacity = clamp((46 - ang) / 8).toFixed(3);
-      c.style.visibility = ang > 46 ? 'hidden' : 'visible';
-    });
-  }
-
-  /* ---------- 3 · escenas apiladas ---------- */
-  const escSec = $('.escenas'), escenas = $$('.escena');
-  const k = escenas.length;
-  escSec.style.height = `${(k + 1.5) * 100}vh`;
-  function pintarEscenas() {
-    const r = escSec.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > innerHeight) return;
-    const z = -r.top / innerHeight;           // pantallas recorridas desde que la sección toca arriba
-    escenas.forEach((c, j) => {
-      let tf;
-      if (j === 0) {
-        const e = suave(clamp((z + 0.35) / 1.1));   // la primera crece desde el tamaño de una carta
-        const sx = 0.24 + 0.76 * e;
-        tf = `scale(${sx.toFixed(4)})`;
-        c.style.borderRadius = `${(28 / sx).toFixed(1)}px`;
-      } else {
-        const e = suave(clamp(z - j + 0.15));
-        tf = `translateY(${((1 - e) * 104).toFixed(2)}%)`;
-      }
-      const siguiente = j < k - 1 ? suave(clamp(z - j)) : 0;   // la que queda debajo se hunde un poco
-      if (j > 0 || siguiente > 0) tf += ` scale(${(1 - siguiente * 0.07).toFixed(4)})`;
-      c.style.transform = tf;
-      c.querySelector('img').style.filter = siguiente > 0 ? `brightness(${(1 - siguiente * 0.45).toFixed(3)})` : '';
-      c.style.zIndex = j + 1;
-    });
-  }
-
   let pendiente = false;
-  const pintar = () => { pendiente = false; pintarYaas(); pintarArco(); pintarEscenas(); };
+  const pintar = () => { pendiente = false; pintarYaas(); };
   const pedir = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(pintar); } };
   addEventListener('scroll', pedir, { passive: true });
   addEventListener('resize', pedir);

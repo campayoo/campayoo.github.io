@@ -25,7 +25,7 @@
 html[lang="es"] .cv-en,html[lang="en"] .cv-es{display:none!important}
 
 /* ---------- el museo ---------- */
-.museo{position:relative;height:calc(var(--paradas) * 120vh + 100vh);background:#f3ead9}
+.museo{position:relative;height:calc(var(--paradas) * 105vh + 100vh);background:#f3ead9}
 .museo-escena{position:sticky;top:0;height:100svh;overflow:hidden}
 .museo canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .museo-carga{position:absolute;inset:0;display:grid;place-items:center;background:#f3ead9;color:var(--ink-2);font-weight:600;transition:opacity .9s var(--ease),visibility .9s;z-index:4}
@@ -118,27 +118,7 @@ html[lang="es"] .cv-en,html[lang="en"] .cv-es{display:none!important}
 .elige button[aria-current]{background:rgba(255,255,255,.92)}
 .mini{display:block;width:100%;height:100%;border-radius:10px;overflow:hidden;border:2px solid #fff}
 .mini img,.mini svg{width:100%;height:100%;object-fit:cover;display:block}
-/* 2 · la lámina blanca sube y tapa la sala; dentro, el carrusel en arco */
-.lamina{position:relative;z-index:3;margin-top:-100vh;height:250vh;background:#fff;border-radius:50% 50% 0 0 / 120px 120px 0 0}
-.lamina-escena{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,3vh,34px);padding-top:56px}
-.lamina-tit{margin:0;text-align:center;font:800 clamp(2.1rem,4.4vw,4.1rem)/1.02 var(--display);letter-spacing:-.04em;max-width:19ch;color:var(--ink)}
-.lamina-tit em{font-style:normal;color:var(--acc)}
-.lamina-tit .pal{opacity:var(--o,.12);transition:opacity .2s linear}
-.arco{position:relative;width:100%;height:clamp(230px,36vh,330px);perspective:1000px}
-.arco-anillo{position:absolute;left:50%;top:50%;transform-style:preserve-3d;transform:translateZ(1300px) rotateY(var(--giro,0deg))}
-.arco-carta{position:absolute;left:-150px;top:-100px;width:300px;height:200px;border-radius:20px;overflow:hidden;background:#222;text-decoration:none;transform:rotateY(calc(var(--i) * 13deg)) translateZ(-1300px);box-shadow:0 24px 40px -22px rgba(0,0,0,.5);backface-visibility:hidden}
-.arco-carta img,.arco-carta svg{width:100%;height:100%;object-fit:cover;display:block}
-.arco-carta b{position:absolute;left:12px;bottom:10px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--ink);font-size:13px}
-.lamina-pie{margin:0;max-width:44ch;text-align:center;color:var(--ink-2);font-weight:500}
-/* 3 · escenas: la carta crece a pantalla completa y las siguientes se apilan encima */
 .escenas{position:relative;height:calc(var(--escenas) * 100vh + 100vh);background:#fff}
-.escenas-escena{position:sticky;top:0;height:100svh;overflow:hidden}
-.escena{position:absolute;inset:14px;border-radius:28px;overflow:hidden;color:#fff;text-decoration:none;background:#1b1712;will-change:transform}
-.escena img{width:100%;height:100%;object-fit:cover;display:block;transition:filter .3s}
-.escena::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,8,6,.75),rgba(10,8,6,0) 55%);pointer-events:none}
-.escena-txt{position:absolute;z-index:1;left:clamp(20px,4vw,56px);bottom:clamp(22px,5vh,56px);right:20px;display:flex;flex-direction:column;gap:8px}
-.escena-txt b{font:800 clamp(2rem,5vw,4.4rem)/.95 var(--display);letter-spacing:-.04em;max-width:16ch}
-.escena-txt > span{font-size:clamp(1rem,1.3vw,1.2rem);opacity:.9}
 /* 4 · lámina de color: por qué encajo */
 .porque{position:relative;z-index:3;margin-top:-100vh;padding:clamp(120px,18vh,180px) 0 clamp(80px,12vh,130px);background:radial-gradient(90% 60% at 20% 10%,#ffd2a3 0%,rgba(255,210,163,0) 60%),linear-gradient(160deg,#ffae66 0%,#ff7f3a 45%,#e8590c 100%);border-radius:50% 50% 0 0 / 110px 110px 0 0;color:#fff}
 .porque h2{text-align:center;font:800 clamp(2.4rem,5.4vw,4.8rem)/1 var(--display);letter-spacing:-.04em;margin:0 auto 14px;max-width:14ch;color:#fff}
@@ -187,7 +167,6 @@ html[lang="es"] .cv-en,html[lang="en"] .cv-es{display:none!important}
   .elige{left:20px;bottom:18px}
   .elige p{display:none}
   .elige button{width:52px;height:58px;padding:5px;border-radius:12px}
-  .arco-carta{width:200px;height:136px;left:-100px;top:-68px}
   .razones{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
   .razon{padding:20px 16px}
   .razon:nth-child(2n){margin-top:28px}
@@ -206,13 +185,6 @@ html[lang="es"] .cv-en,html[lang="en"] .cv-es{display:none!important}
   .detalles,.elige{opacity:1;pointer-events:auto}
   .detalles{position:relative;left:auto;top:auto;transform:none;margin:0 auto;width:var(--wrap);min-height:380px}
   .elige{position:relative;left:auto;bottom:auto;width:var(--wrap);margin:30px auto 0}
-  .lamina{margin-top:0;height:auto;padding:90px 0}
-  .lamina-escena{position:relative;height:auto}
-  .arco{height:auto;perspective:none}
-  .arco-anillo{position:static;transform:none;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:0 20px}
-  .arco-carta{position:relative;left:auto;top:auto;transform:none}
   .escenas{height:auto;padding:0 0 40px}
-  .escenas-escena{position:relative;height:auto;display:grid;gap:14px;padding:0 14px}
-  .escena{position:relative;inset:auto;height:70vh}
   .porque{margin-top:0}
 }

@@ -26,13 +26,13 @@
     const d = -r.top / innerHeight, W = innerWidth, H = innerHeight, movil = W < 900;
     const h = suave(clamp((d - 0.35) / 0.65));            // el hero se va
     const f = clamp((d - 0.35) / 1.15);                    // las tarjetas vuelan y se colocan
-    const fila = suave(clamp((d - 1.15) / 0.4)) * (1 - suave(clamp((d - 1.9) / 0.35)));
-    const e = suave(clamp((d - 1.9) / 0.8));               // la central crece: sala del proyecto
+    const fila = suave(clamp((d - 1.15) / 0.4)) * (1 - suave(clamp((d - 2.9) / 0.35)));
+    const e = suave(clamp((d - 2.9) / 0.8));               // la central crece: sala del proyecto (la fila se queda un buen rato antes)
     esc.style.setProperty('--h', h.toFixed(4));
     esc.style.setProperty('--f', suave(clamp((d - 0.55) / 0.8)).toFixed(4));
     esc.style.setProperty('--fila', fila.toFixed(4));
     esc.style.setProperty('--flechas', (fila * (movil ? 0 : 1)).toFixed(4));
-    esc.style.setProperty('--det', suave(clamp((d - 2.25) / 0.45)).toFixed(4));
+    esc.style.setProperty('--det', suave(clamp((d - 3.25) / 0.45)).toFixed(4));
     esc.classList.toggle('con-flechas', fila > 0.6);
     esc.classList.toggle('en-detalle', e > 0.7);
     const sp = movil ? W * 0.3 : Math.min(250, W * 0.18);
@@ -53,12 +53,17 @@
       el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
       el.style.opacity = op.toFixed(3);
       el.style.zIndex = 10 - Math.abs(k);
+      el.dataset.k = k;
     });
   }
+  latas.forEach((el, i) => el.style.setProperty('--n', i));
   function elegir(i) {
+    const antes = latas.map((el) => +(el.dataset.k || 0));
     actual = (i + NL) % NL;
+    // las que dan la vuelta de un extremo al otro no cruzan por delante: aparecen por el otro lado
+    latas.forEach((el, n) => { const k = ((n - actual) % NL + NL + Math.floor(NL / 2)) % NL - Math.floor(NL / 2); el.classList.toggle('salta', Math.abs(k - antes[n]) > 2); });
     latasCaja.classList.add('cambiando');
-    clearTimeout(elegir.t); elegir.t = setTimeout(() => latasCaja.classList.remove('cambiando'), 850);
+    clearTimeout(elegir.t); elegir.t = setTimeout(() => { latasCaja.classList.remove('cambiando'); latas.forEach((el) => el.classList.remove('salta')); }, 850);
     esc.style.setProperty('--color', COLORES[actual]); esc.style.setProperty('--claro', CLAROS[actual]);
     detalles.forEach((el, k) => el.classList.toggle('activo', k === actual));
     eligeBtns.forEach((b, k) => b.toggleAttribute('aria-current', k === actual));
@@ -67,7 +72,7 @@
   $$('[data-paso]').forEach((b) => b.addEventListener('click', () => elegir(actual + +b.dataset.paso)));
   eligeBtns.forEach((b) => b.addEventListener('click', () => elegir(+b.dataset.elige)));
   latas.forEach((el, i) => el.addEventListener('click', () => elegir(i)));
-  $$('[data-ver-proyectos]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); ir(yaas.getBoundingClientRect().top + scrollY + innerHeight * 2.85); }));
+  $$('[data-ver-proyectos]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); ir(yaas.getBoundingClientRect().top + scrollY + innerHeight * 2.2); }));
   elegir(0);
 
   /* titular de la lámina: se rellena palabra a palabra */

@@ -74,6 +74,14 @@
   latas.forEach((el, i) => el.addEventListener('click', () => elegir(i)));
   $$('[data-ver-proyectos]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); ir(yaas.getBoundingClientRect().top + scrollY + innerHeight * 2.2); }));
   elegir(0);
+  // carrusel automático mientras la fila está en pantalla; se para al pasar el ratón o justo después de un clic
+  let ultimoClic = 0, encima = false;
+  esc.addEventListener('pointerenter', () => { encima = true; }); esc.addEventListener('pointerleave', () => { encima = false; });
+  $$('[data-paso],[data-elige],.lata').forEach((b) => b.addEventListener('click', () => { ultimoClic = performance.now(); }));
+  setInterval(() => {
+    if (document.hidden || encima || performance.now() - ultimoClic < 6000) return;
+    if (esc.classList.contains('con-flechas') && !esc.classList.contains('en-detalle')) elegir(actual + 1);
+  }, 2600);
 
   /* titular de la lámina: se rellena palabra a palabra */
   const tit = $('.lamina-tit');

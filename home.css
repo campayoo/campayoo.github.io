@@ -119,18 +119,15 @@ html[lang="es"] .cv-en,html[lang="en"] .cv-es{display:none!important}
 .mini{display:block;width:100%;height:100%;border-radius:10px;overflow:hidden}
 .mini img,.mini svg{width:100%;height:100%;object-fit:cover;display:block}
 .escenas{position:relative;height:calc(var(--escenas) * 100vh + 100vh);background:#fff}
-/* 2 · lámina blanca que sube con el carrusel en arco */
-.lamina{position:relative;z-index:3;margin-top:-100vh;height:250vh;background:#fbf9f5;border-radius:50% 50% 0 0 / 120px 120px 0 0;box-shadow:0 -30px 60px -40px rgba(60,40,20,.35)}
-.lamina-escena{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,3vh,34px);padding-top:56px}
-.lamina-tit{margin:0;text-align:center;font:800 clamp(2.1rem,4.4vw,4.1rem)/1.02 var(--display);letter-spacing:-.04em;max-width:19ch;color:var(--ink)}
-.lamina-tit em{font-style:normal;color:#b0521b}
-.lamina-tit .pal{opacity:var(--o,.12);transition:opacity .2s linear}
-.arco{position:relative;width:100%;height:clamp(230px,36vh,330px);perspective:1000px}
-.arco-anillo{position:absolute;left:50%;top:50%;transform-style:preserve-3d;transform:translateZ(1300px) rotateY(var(--giro,0deg))}
-.arco-carta{position:absolute;left:-150px;top:-100px;width:300px;height:200px;border-radius:20px;overflow:hidden;background:#222;text-decoration:none;transform:rotateY(calc(var(--i) * 13deg)) translateZ(-1300px);box-shadow:0 24px 40px -22px rgba(60,40,20,.45);backface-visibility:hidden}
-.arco-carta img,.arco-carta svg{width:100%;height:100%;object-fit:cover;display:block}
-.arco-carta b{position:absolute;left:12px;bottom:10px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.94);color:var(--ink);font-size:13px}
-.lamina-pie{margin:0;max-width:44ch;text-align:center;color:var(--ink-2);font-weight:500}
+/* 2 · escenas: una lámina clara sube sobre la sala; la primera carta crece y las siguientes se apilan encima */
+.escenas{position:relative;z-index:3;margin-top:-100vh;background:#fbf9f5;border-radius:50% 50% 0 0 / 120px 120px 0 0;box-shadow:0 -30px 60px -40px rgba(60,40,20,.35)}
+.escenas-escena{position:sticky;top:0;height:100svh;overflow:hidden}
+.escena{position:absolute;inset:14px;border-radius:28px;overflow:hidden;color:#fff;text-decoration:none;background:#1b1712;will-change:transform}
+.escena img{width:100%;height:100%;object-fit:cover;display:block}
+.escena::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,8,6,.78),rgba(10,8,6,0) 55%);pointer-events:none}
+.escena-txt{position:absolute;z-index:1;left:clamp(20px,4vw,56px);bottom:clamp(22px,5vh,56px);right:20px;display:flex;flex-direction:column;gap:8px}
+.escena-txt b{font:800 clamp(2rem,5vw,4.4rem)/.95 var(--display);letter-spacing:-.04em;max-width:16ch}
+.escena-txt > span{font-size:clamp(1rem,1.3vw,1.2rem);opacity:.9}
 /* 3 · Por qué encajo: lámina en tinta oscura que sube */
 .porque{position:relative;z-index:3;margin-top:-100vh;padding:clamp(120px,18vh,180px) 0 clamp(80px,12vh,130px);background:radial-gradient(80% 60% at 20% 0%,#3a332c 0%,rgba(58,51,44,0) 60%),#211d19;border-radius:50% 50% 0 0 / 110px 110px 0 0;color:#fff}
 .porque h2{text-align:center;font:800 clamp(2.4rem,5.4vw,4.8rem)/1 var(--display);letter-spacing:-.04em;margin:0 auto 14px;max-width:14ch;color:#fff}
@@ -199,5 +196,8 @@ html[lang="es"] .cv-en,html[lang="en"] .cv-es{display:none!important}
   .detalles{position:relative;left:auto;top:auto;transform:none;margin:0 auto;width:var(--wrap);min-height:380px}
   .elige{position:relative;left:auto;bottom:auto;width:var(--wrap);margin:30px auto 0}
   .escenas{height:auto;padding:0 0 40px}
+  .escenas{margin-top:0;padding:40px 0}
+  .escenas-escena{position:relative;height:auto;display:grid;gap:14px;padding:0 14px}
+  .escena{position:relative;inset:auto;height:70vh}
   .porque{margin-top:0}
 }

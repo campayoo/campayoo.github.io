@@ -41,19 +41,16 @@
       const fi = suave(clamp(f * 1.35 - i * 0.07));
       const v = VUELO[i % VUELO.length];
       // vuelo → fila
-      const ak = Math.abs(k);
-      let x = lerp(v[0] * W, k * sp * (ak === 2 ? 0.92 : 1), fi), y = lerp(v[1] * H, ak * 14, fi), rot = lerp(v[2], k * 2, fi);
-      let sc = lerp(1.7, [1.18, 0.86, 0.7][ak], fi), op = lerp(1, [1, 0.92, 0.6][ak], fi);
+      let x = lerp(v[0] * W, k * sp, fi), y = lerp(v[1] * H, 0, fi), rot = lerp(v[2], k * 3, fi);
+      let sc = lerp(1.7, k === 0 ? 1.15 : 0.86, fi), op = 1;
       // fila → sala del proyecto
       if (k === 0) {
         x = lerp(x, movil ? 0 : W * 0.21, e); y = lerp(y, movil ? -H * 0.24 : H * 0.0, e); rot = lerp(rot, 8, e); sc = lerp(sc, escala, e);
       } else {
         x = lerp(x, k * sp + Math.sign(k) * W * 0.75, e); op = 1 - e;
       }
-      const giroY = k === 0 ? 0 : -Math.sign(k) * (14 + (ak - 1) * 8) * fi * (1 - e);
-      el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) perspective(1200px) rotateY(${giroY.toFixed(2)}deg) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+      el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
       el.style.opacity = op.toFixed(3);
-      el.style.filter = k === 0 || fi < 0.5 ? '' : `blur(${(ak * 1.1 * (1 - e)).toFixed(2)}px) saturate(${(1 - ak * 0.15).toFixed(2)})`;
       el.style.zIndex = 10 - Math.abs(k);
       el.dataset.k = k;
     });
@@ -85,32 +82,35 @@
     if (esc.classList.contains('con-flechas') && !esc.classList.contains('en-detalle')) elegir(actual + 1);
   }, 2600);
 
-  /* ---------- 2 · lámina blanca: titular que se rellena palabra a palabra y carrusel en arco ---------- */
-  const lamina = $('.lamina'), anillo = $('.arco-anillo'), cartas = $$('.arco-carta'), tit = $('.lamina-tit');
-  (function trocear(n) {
-    [...n.childNodes].forEach((c) => {
-      if (c.nodeType === 3 && c.textContent.trim()) {
-        const frag = document.createDocumentFragment();
-        c.textContent.split(/(\s+)/).forEach((p) => { if (!p) return; if (/^\s+$/.test(p)) frag.append(p); else { const s = document.createElement('span'); s.className = 'pal'; s.textContent = p; frag.append(s); } });
-        c.replaceWith(frag);
-      } else if (c.nodeType === 1) trocear(c);
-    });
-  })(tit);
-  const grupos = [...tit.querySelectorAll(':scope > .es, :scope > .en')].map((g) => [...g.querySelectorAll('.pal')]);
-  const PASO = 13, m = cartas.length;
-  cartas.forEach((c, k) => c.style.setProperty('--i', k));
-  function pintarArco() {
-    const r = lamina.getBoundingClientRect();
+  /* ---------- 2 · escenas apiladas ---------- */
+  const escSec = $('.escenas'), escenas = $$('.escena');
+  const ke = escenas.length;
+  escSec.style.height = `${(ke + 1.5) * 100}vh`;
+  function pintarEscenas() {
+    const r = escSec.getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight) return;
-    const q = clamp(-r.top / (lamina.offsetHeight - innerHeight));
-    const giro = -(2 + q * (m - 5)) * PASO;
-    grupos.forEach((g) => g.forEach((p, j) => p.style.setProperty('--o', (0.12 + 0.88 * clamp((q * 2.6 + 0.35) * g.length - j)).toFixed(3))));
-    anillo.style.setProperty('--giro', giro.toFixed(2) + 'deg');
-    cartas.forEach((c, k) => { const ang = Math.abs(k * PASO + giro); c.style.opacity = clamp((46 - ang) / 8).toFixed(3); c.style.visibility = ang > 46 ? 'hidden' : 'visible'; });
+    const z = -r.top / innerHeight;
+    escenas.forEach((c, j) => {
+      let tf;
+      if (j === 0) {
+        const e = suave(clamp((z + 0.35) / 1.1));
+        const sx = 0.24 + 0.76 * e;
+        tf = `scale(${sx.toFixed(4)})`;
+        c.style.borderRadius = `${(28 / sx).toFixed(1)}px`;
+      } else {
+        const e = suave(clamp(z - j + 0.15));
+        tf = `translateY(${((1 - e) * 104).toFixed(2)}%)`;
+      }
+      const sig = j < ke - 1 ? suave(clamp(z - j)) : 0;
+      if (j > 0 || sig > 0) tf += ` scale(${(1 - sig * 0.07).toFixed(4)})`;
+      c.style.transform = tf;
+      c.querySelector('img').style.filter = sig > 0 ? `brightness(${(1 - sig * 0.45).toFixed(3)})` : '';
+      c.style.zIndex = j + 1;
+    });
   }
 
   let pendiente = false;
-  const pintar = () => { pendiente = false; pintarYaas(); pintarArco(); };
+  const pintar = () => { pendiente = false; pintarYaas(); pintarEscenas(); };
   const pedir = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(pintar); } };
   addEventListener('scroll', pedir, { passive: true });
   addEventListener('resize', pedir);

@@ -18,81 +18,180 @@
 @keyframes entra{to{opacity:1;transform:none}}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* ---------- el museo: la escena se queda fija y la cámara avanza con el scroll ---------- */
-.museo{position:relative;height:calc(var(--paradas) * 115vh + 100vh);background:#f3ead9}
+/* datos rápidos para RR. HH. bajo el nombre */
+.datos-rapidos{list-style:none;margin:clamp(22px,3vh,34px) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.datos-rapidos li{display:flex;flex-direction:column;gap:2px;padding:12px 18px;background:var(--papel);border:1px solid var(--line);border-radius:14px;font-weight:600;color:var(--ink)}
+.datos-rapidos b{font-size:12.5px;font-weight:700;color:var(--acc)}
+html[lang="es"] .cv-en,html[lang="en"] .cv-es{display:none!important}
+
+/* ---------- el museo ---------- */
+.museo{position:relative;height:calc(var(--paradas) * 120vh + 100vh);background:#f3ead9}
 .museo-escena{position:sticky;top:0;height:100svh;overflow:hidden}
 .museo canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.museo-carga{position:absolute;inset:0;display:grid;place-items:center;background:#f3ead9;color:var(--ink-2);font-weight:600;transition:opacity .9s var(--ease),visibility .9s;z-index:3}
+.museo-carga{position:absolute;inset:0;display:grid;place-items:center;background:#f3ead9;color:var(--ink-2);font-weight:600;transition:opacity .9s var(--ease),visibility .9s;z-index:4}
 .museo-carga span{display:inline-flex;align-items:center;gap:12px}
 .museo-carga span::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--acc);animation:latido 1.4s ease-out infinite}
 .museo.listo .museo-carga{opacity:0;visibility:hidden}
-.museo-blanco{position:absolute;inset:0;background:#fbfaf8;opacity:0;pointer-events:none;z-index:2}
-.museo-hud{position:absolute;top:84px;left:max(24px,calc((100% - var(--wrap)) / 2));display:flex;align-items:center;gap:14px;font:500 13px var(--mono,ui-monospace);color:var(--ink-2);z-index:1}
-.museo-barra{width:120px;height:2px;background:rgba(27,23,18,.15);border-radius:2px;overflow:hidden}
+.museo-blanco{position:absolute;inset:0;background:#fbfaf8;opacity:0;pointer-events:none;z-index:3}
+/* índice de salas */
+.museo-indice{position:absolute;z-index:2;left:max(20px,calc((100% - var(--wrap)) / 2));top:50%;transform:translateY(-50%);width:200px;padding:18px 18px 16px;background:rgba(253,250,243,.86);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:18px}
+.museo-indice p{margin:0 0 10px;font-size:13px;font-weight:700;color:var(--ink-3)}
+.museo-indice ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.museo-indice a{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:9px;font-size:14.5px;font-weight:600;color:var(--ink-2);text-decoration:none;transition:background .3s,color .3s}
+.museo-indice a::before{content:"";width:8px;height:8px;border-radius:50%;border:2px solid currentColor;flex:none;transition:background .3s}
+.museo-indice a:hover{background:rgba(232,89,12,.08);color:var(--ink)}
+.museo-indice a[aria-current]{color:var(--ink);background:rgba(232,89,12,.1)}
+.museo-indice a[aria-current]::before{background:var(--acc);border-color:var(--acc)}
+.museo-barra{display:block;margin-top:12px;height:3px;background:rgba(27,23,18,.1);border-radius:3px;overflow:hidden}
 .museo-barra i{display:block;height:100%;background:var(--acc);transform:scaleX(0);transform-origin:left}
-.rotulos{list-style:none;margin:0;padding:0;position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(to top,rgba(246,241,231,.97) 0%,rgba(246,241,231,.9) 38%,rgba(246,241,231,0) 100%);pointer-events:none;z-index:1}
-.rotulo{position:absolute;left:50%;bottom:clamp(30px,7vh,72px);width:min(780px,calc(100% - 48px));transform:translate(-50%,20px);opacity:0;text-align:center;transition:opacity .55s var(--ease),transform .7s var(--ease)}
-.rotulo.activo{opacity:1;transform:translate(-50%,0);transition-delay:.12s}
-.rotulo-tag{font-size:14px;font-weight:700;color:var(--acc);margin:0 0 10px;letter-spacing:.01em}
-.rotulo h3{font:700 clamp(1.7rem,3.4vw,2.8rem)/1.06 var(--display);letter-spacing:-.03em;margin:0 0 12px;color:var(--ink)}
-.rotulo p:last-child{color:var(--ink-2);font-size:clamp(1rem,1.25vw,1.12rem);max-width:60ch;margin:0 auto}
-/* sin 3D (o con animaciones reducidas): las salas son tarjetas */
+/* fichas: la información, a un lado del premio */
+.fichas{position:absolute;z-index:2;right:max(20px,calc((100% - var(--wrap)) / 2));top:50%;transform:translateY(-46%);width:min(450px,36vw);height:min(600px,78svh)}
+.ficha{position:absolute;inset:auto 0 auto 0;top:50%;transform:translate(24px,-50%);opacity:0;visibility:hidden;background:#fffdf8;border:1px solid var(--line);border-radius:22px;padding:clamp(22px,2.2vw,32px);box-shadow:0 30px 60px -30px rgba(60,40,20,.35);transition:opacity .5s var(--ease),transform .6s var(--ease),visibility .6s}
+.ficha.activo{opacity:1;visibility:visible;transform:translate(0,-50%);transition-delay:.1s}
+.ficha-tipo{margin:0 0 10px;font-size:13.5px;font-weight:700;color:var(--acc)}
+.ficha h3{margin:0 0 6px;font:700 clamp(1.45rem,2vw,1.9rem)/1.1 var(--display);letter-spacing:-.025em}
+.ficha-lugar{margin:0 0 16px;font-weight:600;color:var(--ink-2)}
+.ficha-datos{margin:0 0 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ficha-datos div{padding:10px 12px;background:var(--bg);border-radius:11px}
+.ficha-datos dt{font-size:12.5px;font-weight:600;color:var(--ink-3)}
+.ficha-datos dd{margin:2px 0 0;font-weight:700;color:var(--ink);font-size:14.5px}
+.ficha-puntos{margin:0 0 16px;padding:0;list-style:none;display:grid;gap:8px;font-size:15px;color:var(--ink-2)}
+.ficha-puntos li{position:relative;padding-left:20px}
+.ficha-puntos li::before{content:"";position:absolute;left:0;top:.62em;width:10px;height:2px;background:var(--acc)}
+.ficha-tags{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.ficha-tags li{padding:5px 11px;border-radius:999px;background:#fdebdc;color:#9a3d0a;font-size:13px;font-weight:600}
+.ficha-acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.ficha-pista,.ficha-texto{margin:14px 0 0;color:var(--ink-2);font-size:14.5px}
+.ficha-texto{margin:0 0 16px;font-size:16px}
+/* sin 3D */
 .museo.estatico{height:auto;background:var(--bg)}
 .museo.estatico .museo-escena{position:relative;height:auto;overflow:visible;padding:clamp(56px,9vh,110px) 0}
-.museo.estatico canvas,.museo.estatico .museo-carga,.museo.estatico .museo-blanco,.museo.estatico .museo-hud{display:none}
-.museo.estatico .rotulos{position:static;height:auto;background:none;pointer-events:auto;width:var(--wrap);margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
-.museo.estatico .rotulo{position:static;width:auto;opacity:1;transform:none;text-align:left;background:var(--papel);border:1px solid var(--line);border-radius:18px;padding:26px}
-.museo.estatico .rotulo h3{font-size:1.45rem}
+.museo.estatico canvas,.museo.estatico .museo-carga,.museo.estatico .museo-blanco,.museo.estatico .museo-indice{display:none}
+.museo.estatico .fichas{position:static;transform:none;width:var(--wrap);height:auto;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+.museo.estatico .ficha{position:static;transform:none;opacity:1;visibility:visible}
 
-/* ---------- la galería blanca: los cuadros pasan de lado mientras bajas ---------- */
-.galeria{position:relative;height:calc(var(--obras) * 70vh + 170vh);background:#fbfaf8}
-.galeria-sala{position:sticky;top:0;height:100svh;overflow:hidden;background:radial-gradient(120% 80% at 50% 30%,#ffffff 0%,#f7f5f1 70%,#efebe4 100%)}
-.galeria-pista{position:absolute;top:0;bottom:16vh;left:0;display:flex;align-items:center;gap:clamp(90px,11vw,190px);padding:64px 12vw 0;will-change:transform;z-index:1}
-.galeria-intro{flex:0 0 min(560px,78vw)}
-.galeria-intro h2{font-size:clamp(3rem,7vw,6.4rem);line-height:.92;letter-spacing:-.045em;margin:0 0 20px}
-.galeria-intro p:last-child{color:var(--ink-2);font-size:1.1rem;max-width:40ch}
-.cuadro{flex:0 0 auto;display:flex;align-items:flex-end;gap:30px}
-.lienzo{position:relative;display:block;text-decoration:none}
-.marco{display:block;width:clamp(300px,38vw,600px);aspect-ratio:16/10;background:#fff;padding:clamp(14px,1.5vw,24px);border:clamp(7px,.8vw,12px) solid #231d17;box-shadow:0 46px 60px -34px rgba(50,36,22,.5),0 6px 14px rgba(50,36,22,.1);transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
-.cuadro.grande .marco{width:clamp(340px,46vw,740px)}
-.cuadro.peque .marco{width:clamp(240px,26vw,400px)}
-.marco img,.marco svg{width:100%;height:100%;object-fit:cover;display:block}
-.lienzo:hover .marco,.lienzo:focus-visible .marco{transform:translateY(-8px);box-shadow:0 60px 70px -34px rgba(50,36,22,.55),0 6px 14px rgba(50,36,22,.1)}
-.foco{position:absolute;left:50%;top:-44px;width:38%;height:9px;border-radius:5px;background:#2a2622;transform:translateX(-50%)}
-.foco::before{content:"";position:absolute;left:50%;top:-34px;width:3px;height:34px;background:#2a2622;transform:translateX(-50%)}
-.foco::after{content:"";position:absolute;left:-45%;right:-45%;top:9px;height:300px;background:radial-gradient(ellipse 50% 100% at 50% 0,rgba(255,210,140,.42),rgba(255,210,140,0) 75%);pointer-events:none;mix-blend-mode:multiply}
-.cartela{width:250px;padding:18px 0 4px;border-top:2px solid var(--ink);font-size:14.5px;color:var(--ink-2)}
-.cartela-n{font-size:13px;font-weight:700;color:var(--acc);margin:0 0 8px}
-.cartela h3{font:700 1.6rem/1.05 var(--display);letter-spacing:-.025em;margin:0 0 6px}
-.cartela h3 a{color:var(--ink);text-decoration:none}
-.cartela-tec{font:500 12.5px var(--mono,ui-monospace);color:var(--ink-3);margin:0 0 10px}
-.cartela p{margin:0 0 12px}
-.cartela-link{font-weight:700;color:var(--ink);text-decoration-color:var(--acc);text-underline-offset:5px}
-.galeria-fin{flex:0 0 min(380px,78vw);padding-right:12vw}
-.galeria-fin p{font:700 clamp(1.5rem,2.4vw,2rem)/1.15 var(--display);letter-spacing:-.02em;margin:0 0 20px}
-.galeria-suelo{position:absolute;left:0;right:0;bottom:0;height:16vh;background:linear-gradient(#ece7de,#e3dccf);border-top:1px solid #ddd5c6}
-.galeria-suelo::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px;background:#f1ede6;border-top:1px solid #e3dccf}
-.galeria.estatica{height:auto}
-.galeria.estatica .galeria-sala{position:relative;height:auto;overflow-x:auto;padding:40px 0 18vh}
-.galeria.estatica .galeria-pista{position:relative;bottom:auto}
+/* ---------- proyectos: el scroll de YAAS ---------- */
+.proyectos{position:relative;background:#fbfaf8}
+.pr-intro{padding:clamp(80px,14vh,150px) 0 clamp(60px,9vh,100px);text-align:center;width:var(--wrap);margin:0 auto}
+.pr-kicker{font-weight:700;color:var(--acc);margin:0 0 12px}
+.pr-intro h2{font-size:clamp(3rem,8vw,7rem);line-height:.92;letter-spacing:-.045em;margin:0 0 18px}
+.pr-intro p:last-child{color:var(--ink-2);font-size:1.1rem}
+/* 1 · las salas de color: una por proyecto, se cambian al bajar */
+.salas{position:relative;height:calc(var(--salas) * 115vh + 100vh)}
+.salas-escena{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--fondo,#b9500d);transition:background-color .2s linear}
+.sala{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:4vw;padding:90px max(24px,calc((100% - var(--wrap)) / 2)) 150px;color:#fff;visibility:hidden}
+.sala.viva{visibility:visible}
+.sala-fondo{position:absolute;inset:0;opacity:var(--a,0);pointer-events:none}
+.sala-remolino{width:100%;height:100%}
+.sala-remolino path{fill:none;stroke:var(--c2);stroke-width:120;stroke-linecap:round;opacity:.9}
+.sala-texto{position:relative;max-width:560px;opacity:var(--t,0);transform:translateY(calc(var(--d,0) * -90px))}
+.sala-tipo{margin:0 0 12px;font-weight:700;opacity:.85}
+.sala h3{margin:0 0 18px;font:800 clamp(3.2rem,7.4vw,7rem)/.9 var(--display);letter-spacing:-.045em;color:#fff}
+.sala-desc{margin:0 0 20px;font-size:clamp(1.02rem,1.2vw,1.15rem);line-height:1.55;max-width:46ch}
+.sala-tec{list-style:none;margin:0 0 26px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.sala-tec li{padding:6px 13px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);font-size:14px;font-weight:600}
+.sala-btn{background:#fff;color:var(--c);border-color:#fff}
+.sala-btn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sala-producto{position:relative;justify-self:center;opacity:var(--t,0);transform:translateY(calc(var(--d,0) * -55vh)) rotate(calc(var(--d,0) * -14deg)) scale(calc(1 - var(--ad,0) * .12))}
+.producto{display:block;width:min(46vw,640px);aspect-ratio:16/10;border-radius:24px;overflow:hidden;border:7px solid #fff;box-shadow:0 50px 80px -30px rgba(0,0,0,.55);transform:perspective(1400px) rotateY(-14deg) rotateZ(3deg);background:#fff}
+.producto img,.producto svg{width:100%;height:100%;object-fit:cover;display:block}
+.pegatina{position:absolute;padding:10px 16px;border-radius:999px;background:#fff;color:var(--c);font:800 15px var(--display);box-shadow:0 14px 30px -12px rgba(0,0,0,.45);white-space:nowrap;animation:flota 5s ease-in-out infinite}
+.pegatina.p0{left:-6%;top:6%;rotate:-8deg}
+.pegatina.p1{right:-4%;top:40%;rotate:6deg;animation-delay:-1.6s}
+.pegatina.p2{left:8%;bottom:-4%;rotate:-3deg;animation-delay:-3.2s}
+@keyframes flota{50%{translate:0 -10px}}
+.selector{position:absolute;z-index:2;left:max(24px,calc((100% - var(--wrap)) / 2));bottom:28px;color:#fff}
+.selector p{margin:0 0 10px;font:800 15px var(--display)}
+.selector ol{list-style:none;margin:0;padding:0;display:flex;gap:10px}
+.selector a{display:block;width:96px;color:#fff;text-decoration:none;font-size:12.5px;font-weight:600;opacity:.75;transition:opacity .3s,transform .3s}
+.selector a:hover{opacity:1;transform:translateY(-3px)}
+.selector a[aria-current]{opacity:1}
+.selector img,.selector svg{display:block;width:96px;height:60px;object-fit:cover;border-radius:12px;border:3px solid transparent;margin-bottom:6px;transition:border-color .3s}
+.selector a[aria-current] img,.selector a[aria-current] svg{border-color:#fff}
+/* 2 · la lámina blanca sube y tapa la sala; dentro, el carrusel en arco */
+.lamina{position:relative;z-index:3;margin-top:-100vh;height:250vh;background:#fff;border-radius:50% 50% 0 0 / 120px 120px 0 0}
+.lamina-escena{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,3vh,34px);padding-top:56px}
+.lamina-tit{margin:0;text-align:center;font:800 clamp(2.2rem,4.6vw,4.2rem)/1 var(--display);letter-spacing:-.04em;max-width:16ch}
+.lamina-tit .naranja{color:var(--acc)}
+.arco{position:relative;width:100%;height:clamp(220px,34vh,320px);perspective:1700px}
+.arco-anillo{position:absolute;left:50%;top:50%;transform-style:preserve-3d;transform:translateZ(1150px) rotateY(var(--giro,0deg))}
+.arco-carta{position:absolute;left:-140px;top:-95px;width:280px;height:190px;border-radius:20px;overflow:hidden;background:#222;text-decoration:none;transform:rotateY(calc(var(--i) * 15deg)) translateZ(-1150px);box-shadow:0 24px 40px -22px rgba(0,0,0,.5);backface-visibility:hidden}
+.arco-carta img,.arco-carta svg{width:100%;height:100%;object-fit:cover;display:block}
+.arco-carta b{position:absolute;left:12px;bottom:10px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--ink);font-size:13px}
+.lamina-pie{margin:0;max-width:44ch;text-align:center;color:var(--ink-2);font-weight:500}
+/* 3 · escenas: la carta crece a pantalla completa y las siguientes se apilan encima */
+.escenas{position:relative;height:calc(var(--escenas) * 100vh + 100vh);background:#fff}
+.escenas-escena{position:sticky;top:0;height:100svh;overflow:hidden}
+.escena{position:absolute;inset:14px;border-radius:28px;overflow:hidden;color:#fff;text-decoration:none;background:#1b1712;will-change:transform}
+.escena img{width:100%;height:100%;object-fit:cover;display:block;transition:filter .3s}
+.escena::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,8,6,.75),rgba(10,8,6,0) 55%);pointer-events:none}
+.escena-txt{position:absolute;z-index:1;left:clamp(20px,4vw,56px);bottom:clamp(22px,5vh,56px);right:20px;display:flex;flex-direction:column;gap:8px}
+.escena-txt b{font:800 clamp(2rem,5vw,4.4rem)/.95 var(--display);letter-spacing:-.04em;max-width:16ch}
+.escena-txt > span{font-size:clamp(1rem,1.3vw,1.2rem);opacity:.9}
+/* 4 · lámina de color: por qué encajo */
+.porque{position:relative;z-index:3;margin-top:-100vh;padding:clamp(120px,18vh,180px) 0 clamp(80px,12vh,130px);background:radial-gradient(90% 60% at 20% 10%,#ffd2a3 0%,rgba(255,210,163,0) 60%),linear-gradient(160deg,#ffae66 0%,#ff7f3a 45%,#e8590c 100%);border-radius:50% 50% 0 0 / 110px 110px 0 0;color:#fff}
+.porque h2{text-align:center;font:800 clamp(2.4rem,5.4vw,4.8rem)/1 var(--display);letter-spacing:-.04em;margin:0 auto clamp(40px,7vh,70px);max-width:14ch;color:#fff}
+.razones{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:start}
+.razon{background:#fffaf3;color:var(--ink);border-radius:24px;padding:28px 24px;box-shadow:0 30px 50px -30px rgba(120,40,0,.55)}
+.razon:nth-child(2n){margin-top:56px}
+.razon-n{display:block;font:800 3.2rem/1 var(--display);color:var(--acc);margin-bottom:14px;letter-spacing:-.04em}
+.razon h3{margin:0 0 8px;font:700 1.35rem/1.15 var(--display);letter-spacing:-.02em}
+.razon p{margin:0;color:var(--ink-2);font-size:15px}
+.porque-botones{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:clamp(40px,7vh,64px)}
+.porque .btn.solid{background:var(--ink);border-color:var(--ink);color:#fff}
+.porque .btn.ghost{background:rgba(255,255,255,.15);border-color:#fff;color:#fff}
+.contacto-cv{margin-top:14px}
 
 /* ---------- móvil ---------- */
 @media (max-width:900px){
   .portada-pie{grid-template-columns:minmax(0,1fr)}
-  .museo-hud{top:74px}
-  .rotulos{height:52%}
-  .galeria-pista{gap:72px;padding:56px 8vw 0;align-items:center}
-  .cuadro{flex-direction:column;align-items:flex-start;gap:6px}
-  .marco,.cuadro.grande .marco{width:78vw}
-  .cuadro.peque .marco{width:62vw}
-  .cartela{width:78vw;padding-top:14px}
-  .cartela p:not(.cartela-n):not(.cartela-tec){display:none}
-  .galeria-pista{bottom:10vh}
-  .galeria-suelo{height:10vh}
+  .datos-rapidos li{padding:10px 14px;font-size:14px}
+  .museo-indice{top:66px;transform:none;left:12px;right:12px;width:auto;padding:8px;border-radius:14px}
+  .museo-indice p{display:none}
+  .museo-indice ol{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+  .museo-indice a{white-space:nowrap;font-size:13px;padding:6px 9px}
+  .museo-indice a::before{display:none}
+  .museo-barra{margin-top:6px}
+  .fichas{left:10px;right:10px;width:auto;top:auto;bottom:10px;transform:none;height:50svh}
+  .ficha{top:auto;bottom:0;transform:translateY(24px);max-height:50svh;overflow:auto;padding:20px}
+  .ficha.activo{transform:none}
+  .ficha h3{font-size:1.3rem}
+  .ficha-puntos{font-size:14px}
+  .sala{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:center;gap:28px;padding:80px 22px 170px}
+  .sala h3{font-size:clamp(2.6rem,13vw,4rem);margin-bottom:12px}
+  .sala-desc{font-size:15px;margin-bottom:14px}
+  .sala-tec{margin-bottom:16px}
+  .sala-producto{order:-1}
+  .producto{width:78vw}
+  .pegatina{font-size:12.5px;padding:7px 12px}
+  .selector a,.selector img,.selector svg{width:64px}
+  .selector img,.selector svg{height:42px}
+  .selector b{display:none}
+  .arco-carta{width:200px;height:136px;left:-100px;top:-68px}
+  .razones{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+  .razon{padding:20px 16px}
+  .razon:nth-child(2n){margin-top:28px}
+  .razon-n{font-size:2.4rem}
 }
+@media (max-width:560px){.razones{grid-template-columns:minmax(0,1fr)}.razon:nth-child(2n){margin-top:0}}
 
-/* ---------- sin animaciones ---------- */
+/* ---------- sin animaciones: todo en bloques quietos ---------- */
 @media (prefers-reduced-motion:reduce){
   .ld{animation:none;opacity:1;transform:none}
-  .bajar i::after{animation:none}
+  .bajar i::after,.pegatina{animation:none}
+  .salas{height:auto}
+  .salas-escena{position:relative;height:auto;overflow:visible;background:none}
+  .sala{position:relative;visibility:visible;min-height:90vh;background:var(--c)}
+  .sala-fondo{opacity:1}
+  .sala-texto,.sala-producto{opacity:1;transform:none}
+  .selector{display:none}
+  .lamina{margin-top:0;height:auto;padding:90px 0}
+  .lamina-escena{position:relative;height:auto}
+  .arco{height:auto;perspective:none}
+  .arco-anillo{position:static;transform:none;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:0 20px}
+  .arco-carta{position:relative;left:auto;top:auto;transform:none}
+  .escenas{height:auto;padding:0 0 40px}
+  .escenas-escena{position:relative;height:auto;display:grid;gap:14px;padding:0 14px}
+  .escena{position:relative;inset:auto;height:70vh}
+  .porque{margin-top:0}
 }

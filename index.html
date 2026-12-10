@@ -12,7 +12,7 @@
 <script>try{var l=localStorage.getItem('lang');document.documentElement.lang=l||(/^(es|ca|gl|eu)/i.test(navigator.language||'es')?'es':'en')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=202612102200">
+<link rel="stylesheet" href="site.css?v=202612102400">
 </head>
 <body>
 <a class="skip" href="#main"><span class="es">Saltar al contenido</span><span class="en">Skip to content</span></a>
@@ -25,18 +25,24 @@
 <div class="prog" aria-hidden="true"></div>
 
 <main id="main">
-<section data-bg="#f1ebe2" class="hero" id="top" aria-labelledby="t-hero"><div class="wrap">
+<section data-bg="#f1ebe2" class="hero" id="top" aria-labelledby="t-hero"><div class="wrap hero-grid"><div class="hero-txt">
 <p class="rol"><span class="es">Desarrollador de aplicaciones</span><span class="en">Application developer</span> · <span class="gira" data-gira><b>Java</b><b>Kotlin</b><b>Android</b><b>Web</b></span></p>
 <h1 id="t-hero"><span class="linea"><span>Pablo Campayo</span></span><span class="linea"><span>Viñes</span></span></h1>
 <div class="pie"><p><span class="es">Desarrollo aplicaciones en Java, Kotlin y web. Estudio 2.º de DAM y he publicado cinco proyectos completos, de la idea al despliegue.</span><span class="en">I build applications in Java, Kotlin and for the web. I'm in my second year of Cross-Platform App Development and have published five complete projects, from idea to deployment.</span></p>
 <div class="acc"><a class="btn o" href="#proyectos"><span class="es">Ver proyectos</span><span class="en">See projects</span></a><a class="btn" href="#contacto"><span class="es">Contacto</span><span class="en">Contact</span></a></div></div>
-</div><button class="oculta" type="button" data-oculta="1" style="right:8%;bottom:14%"><span class="vh"><span class="es">Ficha oculta 1</span><span class="en">Hidden tile 1</span></span>1</button><a class="bajar" href="#sobre" aria-label="Bajar"><i aria-hidden="true"></i></a></section>
+</div><div class="hero-vis" aria-hidden="true" data-vis>
+<div class="mk-lap"><div class="mk-pant"><img src="img/pauta-hoy.jpg" alt="" width="800" height="500"></div><div class="mk-base"></div></div>
+<div class="mk-tel"><img src="img/sw-movil.webp" alt="" width="600" height="1298"></div>
+<div class="mk-chip c1"><i></i><span><b>Pauta</b><span class="es">133 lecciones · PWA</span><span class="en">133 lessons · PWA</span></span></div>
+<div class="mk-chip c2"><i></i><span><b>SplitWallet</b><span class="es">35 pruebas · React</span><span class="en">35 tests · React</span></span></div>
+<div class="mk-chip c3"><i></i><span><b>Java · Kotlin</b><span class="es">en 2.º de DAM</span><span class="en">2nd year DAM</span></span></div>
+</div></div><button class="oculta" type="button" data-oculta="1" style="right:8%;bottom:14%"><span class="vh"><span class="es">Ficha oculta 1</span><span class="en">Hidden tile 1</span></span>1</button><a class="bajar" href="#sobre" aria-label="Bajar"><i aria-hidden="true"></i></a></section>
 
 <section data-bg="#efe4d6" class="sobre" id="sobre" aria-labelledby="t-sobre"><div class="pin"><div class="wrap">
 <h2 class="kick" id="t-sobre"><span class="es">Sobre mí</span><span class="en">About me</span></h2>
 <p class="frase es">Soy técnico en sistemas y redes y ahora estudio desarrollo de aplicaciones. He trabajado 380 horas en empresas de España y Grecia y me gusta llevar cada idea hasta una app que la gente pueda usar.</p>
 <p class="frase en">I'm a systems and networks technician now studying application development. I've worked 380 hours at companies in Spain and Greece, and I like taking each idea all the way to an app people can use.</p>
-<div class="datos"><div><b>5</b><span class="es">aplicaciones publicadas</span><span class="en">published applications</span></div><div><b>380 h</b><span class="es">de experiencia en empresa</span><span class="en">of company experience</span></div><div><b>B2</b><span class="es">inglés · Cambridge</span><span class="en">English · Cambridge</span></div><div><b>4</b><span class="es">idiomas: ES, VA, EN, FR</span><span class="en">languages: ES, VA, EN, FR</span></div></div>
+<div class="datos"><div><b data-cuenta="5">5</b><span class="es">aplicaciones publicadas</span><span class="en">published applications</span></div><div><b data-cuenta="380" data-suf=" h">380 h</b><span class="es">de experiencia en empresa</span><span class="en">of company experience</span></div><div><b>B2</b><span class="es">inglés · Cambridge</span><span class="en">English · Cambridge</span></div><div><b data-cuenta="4">4</b><span class="es">idiomas: ES, VA, EN, FR</span><span class="en">languages: ES, VA, EN, FR</span></div></div>
 </div></div></section>
 
 <section class="stack" id="stack" aria-labelledby="t-stack"><div class="pin">
@@ -109,8 +115,8 @@
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 <canvas class="confeti" id="confeti" aria-hidden="true"></canvas>
 <canvas class="juego" id="juego" aria-hidden="true"></canvas>
-<div class="juego-hud" id="juego-hud" hidden><b><span class="es">Modo juego</span><span class="en">Game mode</span></b><span><kbd>←</kbd><kbd>→</kbd> <span class="es">mover</span><span class="en">move</span></span><span><kbd>↑</kbd>/<kbd>Espacio</kbd> <span class="es">saltar</span><span class="en">jump</span></span><span><kbd>↓</kbd> <span class="es">bajar</span><span class="en">scroll</span></span><span><kbd>Esc</kbd> <span class="es">salir</span><span class="en">quit</span></span><span class="hud-f" id="hud-f">0/3</span></div>
+<div class="juego-hud" id="juego-hud" hidden><b><span class="es">Modo juego</span><span class="en">Game mode</span></b><span><kbd>←</kbd><kbd>→</kbd> <span class="es">mover</span><span class="en">move</span></span><span><kbd>↑</kbd>/<kbd>Espacio</kbd> <span class="es">saltar</span><span class="en">jump</span></span><span><kbd>F</kbd> <span class="es">disparar</span><span class="en">shoot</span></span><span><kbd>↓</kbd> <span class="es">bajar</span><span class="en">scroll</span></span><span><kbd>Esc</kbd> <span class="es">salir</span><span class="en">quit</span></span><span class="hud-f" id="hud-f">0/3</span></div>
 <footer><div class="wrap"><span>© 2026 Pablo Campayo Viñes · Torrent, Valencia</span><span><span class="es">Hecha a mano con HTML, CSS y JavaScript.</span><span class="en">Handmade with HTML, CSS and JavaScript.</span> <a href="https://github.com/campayoo/campayoo.github.io" target="_blank" rel="noopener"><span class="es">Código</span><span class="en">Source</span></a></span></div></footer>
-<script src="site.js?v=202612102200" defer></script>
+<script src="site.js?v=202612102400" defer></script>
 </body>
 </html>

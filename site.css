@@ -574,3 +574,76 @@ html.jugando .aviso{bottom:78px}
 @media (max-width:860px){.juego-hud{display:none!important}}
 .aviso{opacity:0;transition:transform .5s var(--ease),opacity .4s}
 .aviso.ver{opacity:1}
+
+/* ===== versión 8: portada con composición, tarjetas enteras y animaciones finas ===== */
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+.hero-txt{min-width:0}
+.hero-vis{position:relative;height:min(520px,62svh);will-change:transform}
+.mk-lap{position:absolute;left:0;right:6%;top:8%;opacity:0;animation:mk-in 1.1s .35s var(--ease) forwards}
+.mk-pant{background:#1f1b16;border-radius:14px 14px 0 0;padding:10px 10px 0;box-shadow:0 40px 70px -40px rgba(40,25,10,.55)}
+.mk-pant img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:6px 6px 0 0;display:block}
+.mk-base{height:14px;margin:0 -5%;background:linear-gradient(#d9d2c7,#bdb4a7);border-radius:0 0 12px 12px;box-shadow:0 18px 30px -18px rgba(40,25,10,.5)}
+.mk-tel{position:absolute;right:0;bottom:2%;width:31%;padding:7px;background:#1f1b16;border-radius:28px;box-shadow:0 40px 60px -30px rgba(40,25,10,.6);opacity:0;animation:mk-in 1.1s .55s var(--ease) forwards}
+.mk-tel img{width:100%;border-radius:22px;display:block}
+.mk-chip{position:absolute;display:flex;align-items:center;gap:10px;padding:10px 14px 10px 10px;border-radius:14px;background:rgba(252,249,244,.94);border:1px solid var(--line);box-shadow:0 16px 30px -18px rgba(40,25,10,.35);font-size:13px;color:var(--ink2);opacity:0;animation:mk-in .9s var(--ease) forwards,flota-c 6s ease-in-out infinite}
+.mk-chip b{display:block;color:var(--ink);font-size:14px}
+.mk-chip i{width:30px;height:30px;border-radius:9px;background:#f6e0cf;position:relative}
+.mk-chip i::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--acc)}
+.mk-chip.c1{left:-4%;top:2%;animation-delay:.8s,1.7s}
+.mk-chip.c2{right:24%;bottom:-2%;animation-delay:.95s,2.4s}
+.mk-chip.c3{left:6%;bottom:14%;animation-delay:1.1s,3s}
+@keyframes mk-in{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@keyframes flota-c{50%{translate:0 -6px}}
+/* tarjetas: el texto se ve en todas, la del centro destaca */
+.det{opacity:1;visibility:visible;transform:none;transition:opacity .4s}
+.carta:not(.activa) .det{opacity:.85}
+.carta:not(.activa) .det .bts{opacity:.55}
+.carta{transition:box-shadow .4s,filter .4s}
+.carta:not(.activa){filter:saturate(.85)}
+/* títulos de sección con una línea que se dibuja */
+.tit{position:relative;padding-bottom:14px}
+.tit::after{content:"";position:absolute;left:0;bottom:0;width:56px;height:3px;border-radius:3px;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .9s .25s var(--ease)}
+.tit.ver::after,.proy .tit::after{transform:scaleX(1)}
+.proy .tit,.stack .tit{padding-bottom:14px}
+/* entradas escalonadas */
+.hito{transition-delay:calc(var(--n,0) * 70ms)}
+.cert{transition-delay:calc(var(--n,0) * 90ms)}
+.rev{transform:translateY(24px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+/* botones y enlaces con detalle */
+.btn{position:relative;overflow:hidden}
+.btn::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s var(--ease)}
+.btn:hover::before{transform:translateX(120%)}
+.btn.o::after,.hero .btn.o::after{content:"→";display:inline-block;margin-left:2px;transition:transform .3s var(--ease)}
+.btn.o:hover::after{transform:translateX(4px)}
+.bar nav{position:relative}
+.bar nav .pildora{position:absolute;top:0;height:100%;border-radius:999px;background:rgba(232,89,12,.1);transition:left .45s var(--ease),width .45s var(--ease),opacity .3s;pointer-events:none;opacity:0}
+.bar nav a[aria-current]{background:transparent}
+.repo,.cert,.sk{transition:transform .4s var(--ease),box-shadow .4s,border-color .3s,opacity .9s,background .3s}
+.repo:hover,.cert:hover{transform:translateY(-4px);box-shadow:0 20px 34px -24px rgba(40,25,10,.4)}
+.cert:hover{border-color:#efc3a2}
+.datos b{font-variant-numeric:tabular-nums}
+.caso-img{clip-path:inset(0 0 100% 0);animation:revela 1s .2s var(--ease) forwards}
+@keyframes revela{to{clip-path:inset(0 0 0 0)}}
+.caso[open] .caso-in{animation:sube-d .55s var(--ease)}
+@keyframes sube-d{from{opacity:0;transform:translateY(30px) scale(.98)}}
+/* marcas de pintura del juego */
+.marcas{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:60}
+.marca{position:absolute;width:var(--t);height:var(--t);margin:calc(var(--t) / -2) 0 0 calc(var(--t) / -2);background:radial-gradient(circle at 45% 40%,#f08a45 0 38%,#e8590c 39% 62%,transparent 63%);border-radius:50%;opacity:.85;transform:scale(0) rotate(var(--r));animation:mancha .25s var(--ease) forwards}
+.marca::before,.marca::after{content:"";position:absolute;border-radius:50%;background:#e8590c}
+.marca::before{width:28%;height:28%;left:-12%;top:58%}
+.marca::after{width:18%;height:18%;right:-8%;top:8%}
+@keyframes mancha{to{transform:scale(1) rotate(var(--r))}}
+html:not(.jugando) .marcas{display:none}
+@media (max-width:980px){.hero-grid{grid-template-columns:1fr}.hero-vis{height:340px;margin-top:10px}.mk-chip.c3{display:none}}
+@media (max-width:560px){.hero-vis{height:260px}.mk-chip{font-size:11.5px}.mk-chip b{font-size:12.5px}}
+@media (prefers-reduced-motion:reduce){.mk-lap,.mk-tel,.mk-chip{opacity:1;animation:none}.caso-img{clip-path:none;animation:none}}
+.hero-vis{height:min(460px,56svh)}
+.mk-lap{left:0;right:16%;top:12%}
+.mk-tel{width:23%;right:0;top:20%;bottom:auto}
+.mk-tel img{aspect-ratio:9/18;object-fit:cover;object-position:top}
+.mk-chip.c1{left:-3%;top:0}
+.mk-chip.c2{right:-2%;bottom:-4%}
+.mk-chip.c3{left:4%;bottom:-4%;top:auto}
+.mk-tel img,.mk-pant img{height:auto}
+.mk-tel{top:16%}
+@media (max-width:980px){.hero-vis{height:auto;aspect-ratio:16/11;max-width:520px}}

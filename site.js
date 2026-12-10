@@ -251,7 +251,7 @@
       contacto: () => '<a href="mailto:pcampayo07@gmail.com">pcampayo07@gmail.com</a>',
       github: () => '<a href="https://github.com/campayoo" target="_blank" rel="noopener">github.com/campayoo</a>',
       idioma: () => { $('#lang').click(); return es() ? 'Idioma: español' : 'Language: English'; },
-      jugar: () => { if (!window.__jugar) return '…'; if (matchMedia('(pointer: coarse)').matches && innerWidth < 860) return es() ? 'El juego necesita teclado: pruébalo en un ordenador.' : 'The game needs a keyboard: try it on a computer.'; inp.blur(); window.__jugar(true); return es() ? 'Modo juego activado. Flechas para moverte, ↑ o espacio para saltar, ↓ para bajar por la web, Esc para salir. Busca las 3 fichas.' : 'Game mode on. Arrows to move, ↑ or space to jump, ↓ to scroll the page, Esc to quit. Find the 3 tiles.'; },
+      jugar: () => { if (!window.__jugar) return '…'; if (matchMedia('(pointer: coarse)').matches && innerWidth < 860) return es() ? 'El juego necesita teclado: pruébalo en un ordenador.' : 'The game needs a keyboard: try it on a computer.'; inp.blur(); window.__jugar(true); return es() ? 'Modo juego activado. Flechas para moverte, ↑ o espacio para saltar, F para disparar, ↓ para bajar por la web, Esc para salir. Busca las 3 fichas.' : 'Game mode on. Arrows to move, ↑ or space to jump, F to shoot, ↓ to scroll the page, Esc to quit. Find the 3 tiles.'; },
       salir: () => { window.__jugar && window.__jugar(false); return es() ? 'Modo juego desactivado.' : 'Game mode off.'; },
       clear: () => { out.innerHTML = ''; return null; },
     };
@@ -372,7 +372,18 @@
   // lo que sirve de plataforma: títulos, hitos, tarjetas y botones
   const SEL = '.tit,.hero h1,.hito h3,.cert,.sk,.carta.activa,.paso,.repo,.term,.gh-cab,.datos,.btn.o,.btn.d,.form,.mail,.kick';
   const P = { x: 80, y: 120, vx: 0, vy: 0, w: 26, h: 40, suelo: null, dir: 1, paso: 0 };
-  let activo = false, teclas = {}, raf = 0, sobre = null, aviso = 0;
+  let activo = false, teclas = {}, raf = 0, sobre = null, aviso = 0, balas = [], recarga = 0;
+  const capa = document.createElement('div'); capa.className = 'marcas'; capa.setAttribute('aria-hidden', 'true'); document.body.appendChild(capa);
+  function marcar(x, y) {   // deja una mancha de pintura pegada a la página (se mueve con el scroll)
+    const m = document.createElement('span'); m.className = 'marca';
+    m.style.cssText = `left:${x}px;top:${y + scrollY}px;--t:${14 + Math.random() * 16}px;--r:${(Math.random() * 360) | 0}deg`;
+    capa.appendChild(m); if (capa.children.length > 140) capa.firstChild.remove();
+    capa.style.height = document.documentElement.scrollHeight + 'px';
+  }
+  function disparar() {
+    if (recarga > 0) return; recarga = 9;
+    balas.push({ x: P.x + P.w / 2 + P.dir * 14, y: P.y + P.h * 0.45, vx: P.dir * 15, vida: 90 });
+  }
 
   function ajustar() { const d = Math.min(2, devicePixelRatio || 1); lienzo.width = innerWidth * d; lienzo.height = innerHeight * d; g.setTransform(d, 0, 0, d, 0, 0); }
   function plataformas() {
@@ -413,6 +424,19 @@
     P.x = Math.max(0, Math.min(W - P.w, P.x + P.vx)); P.paso += Math.abs(P.vx) * 0.25;
     if (P.y < 70) { P.y = 70; P.vy = Math.max(0, P.vy); }
     if (P.y > H) { P.y = H - 120; P.vy = 0; }
+    // balas: chocan con los bloques de la web y dejan marca
+    if (recarga > 0) recarga--;
+    if (teclas.f || teclas.x || teclas.j) disparar();
+    const blancos = pl.filter((p) => p.el).map((p) => ({ p, r: p.el.getBoundingClientRect() }));
+    balas = balas.filter((b) => {
+      b.x += b.vx; b.vida--;
+      const oc = $$('[data-oculta]:not(.cogida)').find((o) => { const r = o.getBoundingClientRect(); return b.x > r.left && b.x < r.right && b.y > r.top && b.y < r.bottom; });
+      if (oc) { window.__ficha && window.__ficha(oc.dataset.oculta); marcar(b.x, b.y); return false; }
+      const t = blancos.find(({ r }) => b.x > r.left && b.x < r.right && b.y > r.top && b.y < r.bottom);
+      if (t) { marcar(b.x, b.y); return false; }
+      if (b.x < 2 || b.x > W - 2) { marcar(Math.max(4, Math.min(W - 4, b.x)), b.y); return false; }
+      return b.vida > 0;
+    });
     // fichas ocultas: se cogen al tocarlas
     $$('[data-oculta]:not(.cogida)').forEach((b) => { if (cerca(b)) window.__ficha && window.__ficha(b.dataset.oculta); });
     hudF.textContent = `${$$('[data-oculta].cogida').length}/3 ${es() ? 'fichas' : 'tiles'}`;
@@ -421,13 +445,14 @@
     // pintar
     g.clearRect(0, 0, W, H);
     g.strokeStyle = 'rgba(34,30,25,.12)'; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(0, H - 74 + 0.5); g.lineTo(W, H - 74 + 0.5); g.stroke(); g.setLineDash([]);
+    balas.forEach((b) => { g.fillStyle = 'rgba(232,89,12,.25)'; g.beginPath(); g.ellipse(b.x - b.vx * 0.8, b.y, 12, 3, 0, 0, 7); g.fill(); g.fillStyle = '#e8590c'; g.beginPath(); g.arc(b.x, b.y, 4.5, 0, 7); g.fill(); });
     dibujarJugador();
     if (sobre) { g.font = '700 13px "Instrument Sans",system-ui'; const t = es() ? 'E · abrir caso de estudio' : 'E · open case study'; const tw = g.measureText(t).width + 20;
       g.fillStyle = '#221e19'; g.beginPath(); g.roundRect(P.x + P.w / 2 - tw / 2, P.y - 36, tw, 26, 8); g.fill(); g.fillStyle = '#fff'; g.fillText(t, P.x + P.w / 2 - tw / 2 + 10, P.y - 18); }
     if (aviso > 0) { aviso--; }
     raf = requestAnimationFrame(bucle);
   }
-  const TECLAS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ', 'a', 'd', 'w', 's', 'e', 'Escape'];
+  const TECLAS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ', 'a', 'd', 'w', 's', 'e', 'f', 'x', 'j', 'Escape'];
   addEventListener('keydown', (e) => {
     if (!activo) return;
     if (e.target.closest && e.target.closest('input,textarea')) return;
@@ -444,7 +469,46 @@
   function jugar(on) {
     activo = on; root.classList.toggle('jugando', on); hud.hidden = !on; teclas = {};
     if (on) { ajustar(); P.x = 60; P.y = 90; P.vy = 0; P.suelo = null; cancelAnimationFrame(raf); raf = requestAnimationFrame(bucle); }
-    else { cancelAnimationFrame(raf); g.clearRect(0, 0, innerWidth, innerHeight); }
+    else { cancelAnimationFrame(raf); balas = []; g.clearRect(0, 0, innerWidth, innerHeight); }
   }
   window.__jugar = jugar;
+})();
+
+// ===== animaciones finas: escalonado, contadores, línea de títulos, menú y portada
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $$('.hito').forEach((h, i) => h.style.setProperty('--n', i));
+  $$('.cert').forEach((h, i) => h.style.setProperty('--n', i));
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('ver'); io.unobserve(e.target); } }), { threshold: 0.5 });
+  $$('.tit').forEach((t) => io.observe(t));
+  // contadores que suben
+  const ioC = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return; ioC.unobserve(e.target);
+    const b = e.target, fin = +b.dataset.cuenta, suf = b.dataset.suf || ''; if (calma) return;
+    const t0 = performance.now(), dur = 1400;
+    const paso = (t) => { const k = Math.min(1, (t - t0) / dur), v = Math.round(fin * (1 - Math.pow(1 - k, 3))); b.textContent = v + suf; if (k < 1) requestAnimationFrame(paso); };
+    b.textContent = '0' + suf; requestAnimationFrame(paso);
+  }), { threshold: 0.6 });
+  $$('[data-cuenta]').forEach((b) => ioC.observe(b));
+  // indicador del menú que se desliza
+  const nav = $('.bar nav');
+  if (nav) {
+    const pil = document.createElement('span'); pil.className = 'pildora'; nav.prepend(pil);
+    const mover = () => { const a = $('a[aria-current]', nav); if (!a) { pil.style.opacity = 0; return; } pil.style.opacity = 1; pil.style.left = a.offsetLeft + 'px'; pil.style.width = a.offsetWidth + 'px'; };
+    new MutationObserver(mover).observe(nav, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
+    addEventListener('resize', mover);
+  }
+  // portada: la composición se mueve un poco con el ratón y al bajar
+  const vis = $('[data-vis]');
+  if (vis && !calma) {
+    let mx = 0, my = 0, pend = false;
+    const pintar = () => { pend = false; const y = scrollY; if (y > innerHeight * 1.3) return;
+      vis.style.transform = `translate3d(${(mx * 12).toFixed(1)}px,${(my * 10 - y * 0.12).toFixed(1)}px,0) rotate(${(mx * 0.8).toFixed(2)}deg)`;
+      $('.mk-tel', vis).style.translate = `${(mx * 10).toFixed(1)}px ${(my * 8 - y * 0.08).toFixed(1)}px`; };
+    const pedir = () => { if (!pend) { pend = true; requestAnimationFrame(pintar); } };
+    addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; pedir(); }, { passive: true });
+    addEventListener('scroll', pedir, { passive: true });
+  }
 })();

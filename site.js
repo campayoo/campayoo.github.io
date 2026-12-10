@@ -51,7 +51,7 @@
 
   const sobre = $('.sobre'), linea = $('.linea-t'), llena = $('.llena'), bola = $('.bola'), barra = $('.prog');
   const enlaces = $$('.bar nav a'), secciones = enlaces.map((a) => $(a.getAttribute('href')));
-  const bandas = $$('[data-banda]'), pista = $('[data-pista]'), stack = $('.stack'), zoomS = $('.zoom'), zoomT = $('[data-zoom]'), pasos = $$('.paso');
+  const bandas = $$('[data-banda]'), pista = $('[data-pista]'), stack = $('.stack'), zoomT = $('[data-zoom]'), cabP = $('.proy .cab'), pasos = $$('.paso');
   let rot = 0, activa = -1, pendiente = false, yPrev = scrollY, vel = 0, desp = 0;
   const lim = (v) => Math.min(1, Math.max(0, v));
 
@@ -59,7 +59,7 @@
     pendiente = false;
     const y = scrollY, H = innerHeight, W = innerWidth, movil = W < 860;
     barra.style.transform = `scaleX(${lim(y / (root.scrollHeight - H))})`;
-    if (y < H * 1.2) bola.style.transform = `translate3d(0,${(y * 0.35).toFixed(1)}px,0) scale(${(1 + (y / H) * 0.25).toFixed(3)})`;
+    if (bola && y < H * 1.2) bola.style.transform = `translate3d(0,${(y * 0.35).toFixed(1)}px,0) scale(${(1 + (y / H) * 0.25).toFixed(3)})`;
 
     // capturas flotando en la portada
     if (y < H * 1.2) flotas.forEach((f) => { const k = +f.dataset.p; f.style.translate = `${(mx * 40 * k).toFixed(1)}px ${(my * 30 * k - y * k * 0.5).toFixed(1)}px`; });
@@ -69,7 +69,6 @@
     // stack: la fila de tarjetas se desliza en horizontal
     if (pista) { const p2 = lim((y - stack.offsetTop) / (stack.offsetHeight - H)), sobra = pista.scrollWidth - W + 48; pista.style.transform = `translate3d(${(-p2 * sobra).toFixed(1)}px,0,0)`; }
     // palabra gigante
-    if (zoomT) { const p3 = lim((y - zoomS.offsetTop + H * 0.6) / (zoomS.offsetHeight)); zoomT.style.transform = `scale(${(0.35 + p3 * p3 * 3.2).toFixed(3)})`; zoomT.style.opacity = (p3 < 0.75 ? Math.min(1, p3 * 3) : 1 - (p3 - 0.75) * 4).toFixed(3); }
     // cómo trabajo: la tarjeta de abajo se encoge cuando la tapa la siguiente
     pasos.forEach((ps, i) => { const sig = pasos[i + 1]; if (!sig) return; const t = lim(1 - (sig.getBoundingClientRect().top - ps.getBoundingClientRect().top) / (H * 0.6)); ps.style.transform = `scale(${(1 - t * 0.06).toFixed(4)})`; ps.style.filter = `brightness(${(1 - t * 0.12).toFixed(3)})`; });
 
@@ -85,7 +84,12 @@
 
     // aro
     if (!calma) {
-    const p = lim((y - proy.offsetTop) / (proy.offsetHeight - H));
+    // entrada: la palabra «Proyectos» se aleja mientras las tarjetas llegan desde el fondo
+    const largo = proy.offsetHeight - H, INTRO = 0.16;
+    const ent = lim((y - proy.offsetTop + H * 0.9) / (H * 0.9 + largo * INTRO)), e2 = ent * ent * (3 - 2 * ent);
+    if (zoomT) { zoomT.style.transform = `translate(-50%,-50%) scale(${(2.6 - 1.6 * e2).toFixed(3)})`; zoomT.style.opacity = (1 - 0.45 * e2).toFixed(3); }
+    if (cabP) { cabP.style.opacity = lim((ent - 0.7) / 0.3).toFixed(3); }
+    const p = lim((y - proy.offsetTop - largo * INTRO) / (largo * (1 - INTRO)));
     const meta = -p * (N - 1) * PASO;
     rot += (meta - rot) * (calma ? 1 : 0.12);
     if (Math.abs(meta - rot) < 0.01) rot = meta;
@@ -95,8 +99,9 @@
       if (abs > 95) { c.style.opacity = 0; return; }
       const cerca = Math.max(0, 1 - abs / PASO);
       const x = Math.sin(ar) * R * 1.05, z = -(1 - Math.cos(ar)) * R * 0.9 + cerca * 50;
-      c.style.transform = `translate3d(${x.toFixed(1)}px,0,${z.toFixed(1)}px) rotateY(${(-a).toFixed(2)}deg) scale(${(base * (1 + 0.16 * cerca * cerca)).toFixed(3)})`;
-      c.style.opacity = (1 - Math.max(0, abs - 55) / 35).toFixed(3);
+      const lejos = (1 - e2) * (1200 + Math.abs(i - activa) * 120);
+      c.style.transform = `translate3d(${(x * (0.4 + 0.6 * e2)).toFixed(1)}px,0,${(z - lejos).toFixed(1)}px) rotateY(${(-a * e2).toFixed(2)}deg) scale(${(base * (1 + 0.16 * cerca * cerca)).toFixed(3)})`;
+      c.style.opacity = ((1 - Math.max(0, abs - 55) / 35) * Math.min(1, e2 * 1.6)).toFixed(3);
       c.style.zIndex = 100 - Math.round(abs);
     });
     const i = Math.min(N - 1, Math.max(0, Math.round(-rot / PASO)));
@@ -123,7 +128,7 @@
   if (calma) cartas.forEach((c) => { c.inert = false; c.classList.add('activa'); });
 })();
 
-// ===== extras: carga, cursor, botones magnéticos, inclinación, títulos, fondo, terminal, GitHub, demo, casos de estudio, CV y formulario
+// ===== extras: fondo por sección, terminal, GitHub, casos de estudio, CV y formulario
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -131,69 +136,9 @@
   const fino = matchMedia('(pointer: fine)').matches;
   const es = () => root.lang !== 'en';
 
-  /* pantalla de carga: cuenta de 0 a 100 mientras cargan imágenes y letras */
-  const carga = $('#carga');
-  if (carga) {
-    if (calma || sessionStorage.getItem('visto')) { carga.remove(); }
-    else {
-      const n = $('#carga-n'), b = $('#carga-b'), t0 = performance.now(); let listo = false, v = 0;
-      addEventListener('load', () => { listo = true; });
-      const paso = () => {
-        const t = performance.now() - t0, techo = listo ? 100 : Math.min(92, t / 18);
-        v += (techo - v) * 0.12; const k = Math.round(v); n.textContent = k; b.style.width = k + '%';
-        if (k >= 100 && t > 900) { carga.classList.add('fuera'); setTimeout(() => carga.remove(), 1100); try { sessionStorage.setItem('visto', 1); } catch (e) {} return; }
-        if (t > 6000) listo = true;
-        requestAnimationFrame(paso);
-      };
-      requestAnimationFrame(paso);
-    }
-  }
-
-  /* cursor propio y botones magnéticos (solo con ratón) */
-  if (fino && !calma) {
-    const c = $('#cursor'), ct = $('#cursor-t'); let x = -100, y = -100, cx = x, cy = y;
-    root.classList.add('con-cursor');
-    addEventListener('pointermove', (e) => { x = e.clientX; y = e.clientY; }, { passive: true });
-    const mover = () => { cx += (x - cx) * 0.22; cy += (y - cy) * 0.22; c.style.transform = `translate3d(${cx}px,${cy}px,0)`; requestAnimationFrame(mover); };
-    mover();
-    addEventListener('pointerover', (e) => {
-      const carta = e.target.closest('.carta.activa,.repo,.cert'), link = e.target.closest('a,button,.ficha,input');
-      c.classList.toggle('ver', !!carta && !e.target.closest('.btn'));
-      c.classList.toggle('sobre', !!link && !c.classList.contains('ver'));
-      ct.textContent = carta ? (es() ? 'Ver' : 'View') : '';
-    });
-    document.addEventListener('mouseleave', () => { c.style.opacity = 0; });
-    document.addEventListener('mouseenter', () => { c.style.opacity = ''; });
-    $$('.btn').forEach((bt) => {
-      bt.addEventListener('pointermove', (e) => { const r = bt.getBoundingClientRect(); bt.style.translate = `${((e.clientX - r.left - r.width / 2) * 0.25).toFixed(1)}px ${((e.clientY - r.top - r.height / 2) * 0.35).toFixed(1)}px`; });
-      bt.addEventListener('pointerleave', () => { bt.style.translate = ''; });
-    });
-    /* tarjetas que se inclinan hacia el ratón */
-    $$('.sk,.tilt').forEach((t) => {
-      t.classList.add('tilt');
-      t.addEventListener('pointermove', (e) => { const r = t.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-        t.style.transform = `perspective(900px) rotateX(${((0.5 - py) * 8).toFixed(2)}deg) rotateY(${((px - 0.5) * 10).toFixed(2)}deg) translateY(-4px)`; t.style.setProperty('--mx', px * 100 + '%'); t.style.setProperty('--my', py * 100 + '%'); });
-      t.addEventListener('pointerleave', () => { t.style.transform = ''; });
-    });
-  }
-
-  /* títulos que se descifran al aparecer */
-  const SIG = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ0123456789#$%&@';
-  function descifrar(el) {
-    $$('.es,.en', el).concat($$('.es,.en', el).length ? [] : [el]).forEach((sp) => {
-      const fin = sp.textContent; let f = 0; const total = 22;
-      const tick = () => { f++; sp.textContent = [...fin].map((ch, i) => (ch === ' ' || i < (f / total) * fin.length) ? ch : SIG[(Math.random() * SIG.length) | 0]).join(''); if (f < total) requestAnimationFrame(tick); else sp.textContent = fin; };
-      tick();
-    });
-  }
-  if (!calma) {
-    const io = new IntersectionObserver((es2) => es2.forEach((e) => { if (e.isIntersecting) { descifrar(e.target); io.unobserve(e.target); } }), { threshold: 0.6 });
-    $$('.tit').forEach((t) => io.observe(t));
-  }
-
   /* el fondo cambia de color según la sección */
   const zonas = $$('[data-bg]');
-  const fondo = () => { const m = innerHeight * 0.5; let bg = '#f6f1e7'; zonas.forEach((z) => { const r = z.getBoundingClientRect(); if (r.top < m && r.bottom > m) bg = z.dataset.bg; }); if (document.body.style.backgroundColor !== bg) document.body.style.backgroundColor = bg; };
+  const fondo = () => { const m = innerHeight * 0.5; let bg = '#f5f0e8'; zonas.forEach((z) => { const r = z.getBoundingClientRect(); if (r.top < m && r.bottom > m) bg = z.dataset.bg; }); if (document.body.style.backgroundColor !== bg) document.body.style.backgroundColor = bg; };
   addEventListener('scroll', fondo, { passive: true }); fondo();
 
   /* caso de estudio: la tarjeta se expande y se abre la ficha completa del proyecto */
@@ -292,36 +237,13 @@
     fmsg.style.color = ''; fmsg.textContent = es() ? 'Se ha abierto tu correo con el mensaje listo para enviar.' : 'Your email app opened with the message ready to send.';
   });
 
-  /* mini demo de RummiKaos: ordenar la escalera del 3 al 8 */
-  const fichas = $('#fichas'), msg = $('#demo-msg'), demo = $('.demo');
-  if (fichas) {
-    const COL = ['#c2410c', '#1d4ed8', '#15803d', '#b91c1c'], color = COL[(Math.random() * 4) | 0];
-    let orden = [3, 4, 5, 6, 7, 8]; do { orden.sort(() => Math.random() - 0.5); } while (orden.every((v, i) => v === i + 3));
-    const pintarF = () => { fichas.innerHTML = orden.map((v) => `<div class="ficha" style="--c:${color}" data-v="${v}" tabindex="0" role="button" aria-label="${v}">${v}</div>`).join(''); };
-    const comprobar = () => { const ok = orden.every((v, i) => v === i + 3); demo.classList.toggle('ok', ok); msg.textContent = ok ? (es() ? '¡Jugada válida! Escalera del 3 al 8.' : 'Valid play! A run from 3 to 8.') : ''; };
-    pintarF();
-    let arr = null;
-    fichas.addEventListener('pointerdown', (e) => { const f = e.target.closest('.ficha'); if (!f) return; arr = f; f.classList.add('coge'); f.setPointerCapture(e.pointerId); });
-    fichas.addEventListener('pointermove', (e) => {
-      if (!arr) return; const sobre = document.elementFromPoint(e.clientX, e.clientY)?.closest('.ficha');
-      if (sobre && sobre !== arr) { const a = orden.indexOf(+arr.dataset.v), b = orden.indexOf(+sobre.dataset.v); orden.splice(a, 1); orden.splice(b, 0, +arr.dataset.v); const v = arr.dataset.v; pintarF(); arr = $(`.ficha[data-v="${v}"]`, fichas); arr.classList.add('coge'); }
-    });
-    const soltar = () => { if (arr) { arr.classList.remove('coge'); arr = null; comprobar(); } };
-    fichas.addEventListener('pointerup', soltar); fichas.addEventListener('pointercancel', soltar);
-    fichas.addEventListener('keydown', (e) => {   // con teclado: flechas para mover la ficha enfocada
-      const f = e.target.closest('.ficha'); if (!f || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-      const i = orden.indexOf(+f.dataset.v), j = i + (e.key === 'ArrowLeft' ? -1 : 1); if (j < 0 || j >= orden.length) return;
-      [orden[i], orden[j]] = [orden[j], orden[i]]; const v = f.dataset.v; pintarF(); $(`.ficha[data-v="${v}"]`, fichas).focus(); comprobar(); e.preventDefault();
-    });
-  }
-
   /* terminal */
   const out = $('#term-out'), form = $('#term-form'), inp = $('#term-i');
   if (out) {
     const L = (txt, cl = '') => { const p = document.createElement('div'); if (cl) p.className = cl; p.innerHTML = txt; out.appendChild(p); out.scrollTop = out.scrollHeight; };
     const T = {
-      help: () => es() ? 'Comandos: <span class="c">sobre</span>, <span class="c">proyectos</span>, <span class="c">stack</span>, <span class="c">cv</span>, <span class="c">contacto</span>, <span class="c">github</span>, <span class="c">idioma</span>, <span class="c">clear</span>'
-                        : 'Commands: <span class="c">about</span>, <span class="c">projects</span>, <span class="c">stack</span>, <span class="c">cv</span>, <span class="c">contact</span>, <span class="c">github</span>, <span class="c">lang</span>, <span class="c">clear</span>',
+      help: () => es() ? 'Comandos: <span class="c">jugar</span>, <span class="c">sobre</span>, <span class="c">proyectos</span>, <span class="c">stack</span>, <span class="c">cv</span>, <span class="c">contacto</span>, <span class="c">github</span>, <span class="c">idioma</span>, <span class="c">clear</span>'
+                        : 'Commands: <span class="c">play</span>, <span class="c">about</span>, <span class="c">projects</span>, <span class="c">stack</span>, <span class="c">cv</span>, <span class="c">contact</span>, <span class="c">github</span>, <span class="c">lang</span>, <span class="c">clear</span>',
       sobre: () => es() ? 'Pablo Campayo Viñes. Técnico en sistemas y redes, estudiante de 2.º de DAM en el IES Abastos. 380 h en empresas de España y Grecia.' : 'Pablo Campayo Viñes. Systems and networks technician, second-year DAM student at IES Abastos. 380 h at companies in Spain and Greece.',
       proyectos: () => ['Pauta', 'SplitWallet', 'RummiKaos', 'Champions Elite', 'EGG WARS'].map((p, i) => `<span class="g">0${i + 1}</span> ${p}`).join('\n') + (es() ? '\n<span class="m">Baja hasta el aro para verlos.</span>' : '\n<span class="m">Scroll to the ring to see them.</span>'),
       stack: () => 'Java · Kotlin · Android · SQL · Git · React · TypeScript · Node.js · Linux',
@@ -329,10 +251,12 @@
       contacto: () => '<a href="mailto:pcampayo07@gmail.com">pcampayo07@gmail.com</a>',
       github: () => '<a href="https://github.com/campayoo" target="_blank" rel="noopener">github.com/campayoo</a>',
       idioma: () => { $('#lang').click(); return es() ? 'Idioma: español' : 'Language: English'; },
+      jugar: () => { if (!window.__jugar) return '…'; if (matchMedia('(pointer: coarse)').matches && innerWidth < 860) return es() ? 'El juego necesita teclado: pruébalo en un ordenador.' : 'The game needs a keyboard: try it on a computer.'; inp.blur(); window.__jugar(true); return es() ? 'Modo juego activado. Flechas para moverte, ↑ o espacio para saltar, ↓ para bajar por la web, Esc para salir. Busca las 3 fichas.' : 'Game mode on. Arrows to move, ↑ or space to jump, ↓ to scroll the page, Esc to quit. Find the 3 tiles.'; },
+      salir: () => { window.__jugar && window.__jugar(false); return es() ? 'Modo juego desactivado.' : 'Game mode off.'; },
       clear: () => { out.innerHTML = ''; return null; },
     };
-    const ALIAS = { about: 'sobre', projects: 'proyectos', contact: 'contacto', lang: 'idioma', ayuda: 'help', ls: 'proyectos', whoami: 'sobre' };
-    const hola = () => L(es() ? 'Hola 👋 Soy la terminal de Pablo. Escribe <span class="c">help</span> para ver qué puedo hacer.' : 'Hi 👋 I\'m Pablo\'s terminal. Type <span class="c">help</span> to see what I can do.', 'm');
+    const ALIAS = { about: 'sobre', projects: 'proyectos', contact: 'contacto', lang: 'idioma', play: 'jugar', game: 'jugar', juego: 'jugar', exit: 'salir', quit: 'salir', ayuda: 'help', ls: 'proyectos', whoami: 'sobre' };
+    const hola = () => L(es() ? 'Hola 👋 Soy la terminal de Pablo. Escribe <span class="c">help</span> para ver qué puedo hacer, o <span class="c">jugar</span> para recorrer la web con el teclado.' : 'Hi 👋 I\'m Pablo\'s terminal. Type <span class="c">help</span> to see what I can do, or <span class="c">play</span> to explore the site with your keyboard.', 'm');
     hola();
     form.addEventListener('submit', (e) => {
       e.preventDefault(); const c = inp.value.trim().toLowerCase(); inp.value = ''; if (!c) return;
@@ -356,4 +280,171 @@
     io.observe(lista);
     new MutationObserver(() => { if (datos) pintarR(datos); }).observe(root, { attributes: true, attributeFilter: ['lang'] });
   }
+})();
+
+// ===== logros: gamificación opcional mientras se recorre la web
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const root = document.documentElement, es = () => root.lang !== 'en';
+  const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const LISTA = ['explorar', 'leer', 'aro', 'caso', 'terminal', 'fichas', 'idioma', 'cv'];
+  const NOMBRES = { explorar: ['Explorador', 'Explorer'], leer: ['Lector', 'Reader'], aro: ['Vuelta completa', 'Full circle'], caso: ['Curioso', 'Curious'], terminal: ['Hacker', 'Hacker'], fichas: ['Buscador', 'Seeker'], idioma: ['Bilingüe', 'Bilingual'], cv: ['Reclutador', 'Recruiter'] };
+  let hechos = new Set(), fichas = new Set(), vistos = new Set();
+  try { hechos = new Set(JSON.parse(localStorage.getItem('logros') || '[]')); fichas = new Set(JSON.parse(localStorage.getItem('fichas') || '[]')); } catch (e) {}
+  const guardar = () => { try { localStorage.setItem('logros', JSON.stringify([...hechos])); localStorage.setItem('fichas', JSON.stringify([...fichas])); } catch (e) {} };
+
+  const dlg = $('#logros'), aviso = $('#aviso');
+  function pintar() {
+    const n = hechos.size, T = LISTA.length;
+    $('#lb-n').textContent = `${n}/${T}`; $('#logros-n').textContent = `${n}/${T}`;
+    $('#lb-p').style.strokeDashoffset = (94.25 * (1 - n / T)).toFixed(2);
+    $('#logros-barra').style.width = (n / T) * 100 + '%';
+    $$('[data-logro]').forEach((li) => li.classList.toggle('hecho', hechos.has(li.dataset.logro)));
+    $('#logros-fin').hidden = n < T;
+    $('#logros-b').classList.toggle('completo', n === T);
+    $$('[data-oculta]').forEach((b) => b.classList.toggle('cogida', fichas.has(b.dataset.oculta)));
+  }
+  let colaT;
+  function avisar(txt) {
+    aviso.innerHTML = txt; aviso.classList.add('ver');
+    clearTimeout(colaT); colaT = setTimeout(() => aviso.classList.remove('ver'), 3200);
+  }
+  function logro(k) {
+    if (hechos.has(k) || !root.classList.contains('jugando')) return;
+    hechos.add(k); guardar(); pintar();
+    const nom = NOMBRES[k][es() ? 0 : 1];
+    avisar(`<i aria-hidden="true">★</i><span><small>${es() ? 'Logro desbloqueado' : 'Achievement unlocked'} · ${hechos.size}/${LISTA.length}</small><b>${nom}</b></span>`);
+    $('#logros-b').classList.remove('late'); void $('#logros-b').offsetWidth; $('#logros-b').classList.add('late');
+    if (hechos.size === LISTA.length) setTimeout(() => { confeti(); avisar(`<i aria-hidden="true">★</i><span><small>${es() ? 'Portfolio completado' : 'Portfolio completed'}</small><b>${es() ? '¡Lo has visto todo!' : 'You’ve seen it all!'}</b></span>`); }, 1600);
+  }
+  pintar();
+
+  /* panel */
+  $('#logros-b').addEventListener('click', () => dlg.showModal());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-cerrar]')) dlg.close(); });
+  $('#logros-reset').addEventListener('click', () => { hechos.clear(); fichas.clear(); vistos.clear(); guardar(); pintar(); });
+
+  /* cómo se consigue cada uno */
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) logro('explorar'); }, { threshold: 0.4 }).observe($('#contacto'));
+  const sobre = $('.sobre');
+  addEventListener('scroll', () => { if (!hechos.has('leer') && sobre) { const p = (scrollY - sobre.offsetTop + innerHeight * 0.3) / (sobre.offsetHeight - innerHeight * 0.6); if (p > 0.97) logro('leer'); } }, { passive: true });
+  const aro = $('#aro');
+  if (aro) new MutationObserver(() => { const a = $('.carta.activa', aro); if (a) { vistos.add(a.getAttribute('aria-label')); if (vistos.size >= $$('.carta', aro).length) logro('aro'); } }).observe(aro, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  const caso = $('#caso');
+  if (caso) new MutationObserver(() => { if (caso.open) logro('caso'); }).observe(caso, { attributes: true, attributeFilter: ['open'] });
+  $('#term-form') && $('#term-form').addEventListener('submit', () => setTimeout(() => logro('terminal'), 300));
+  $('#lang') && $('#lang').addEventListener('click', () => logro('idioma'));
+  document.addEventListener('click', (e) => { if (e.target.closest('a[href^="cv/"],[data-ver-cv]')) logro('cv'); });
+  window.__logro = logro; window.__ficha = (n) => { const b = document.querySelector(`[data-oculta="${n}"]`); b && b.click(); };
+  $$('[data-oculta]').forEach((b) => b.addEventListener('click', () => {
+    if (!root.classList.contains('jugando')) return;
+    if (fichas.has(b.dataset.oculta)) return;
+    fichas.add(b.dataset.oculta); guardar(); pintar();
+    if (fichas.size >= 3) logro('fichas');
+    else avisar(`<i aria-hidden="true">${b.dataset.oculta}</i><span><small>${es() ? 'Ficha encontrada' : 'Tile found'}</small><b>${fichas.size}/3</b></span>`);
+  }));
+  new MutationObserver(pintar).observe(root, { attributes: true, attributeFilter: ['lang'] });
+
+  /* confeti discreto al completar todo */
+  function confeti() {
+    if (calma) return;
+    const c = $('#confeti'), g = c.getContext('2d'), d = Math.min(2, devicePixelRatio);
+    c.width = innerWidth * d; c.height = innerHeight * d; c.style.display = 'block'; g.setTransform(d, 0, 0, d, 0, 0);
+    const COL = ['#e8590c', '#f3a26b', '#2b2520', '#d9c7ae'];
+    const P = Array.from({ length: 90 }, () => ({ x: innerWidth / 2, y: innerHeight * 0.35, vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 10 - 3, r: Math.random() * 6, w: 5 + Math.random() * 6, c: COL[(Math.random() * COL.length) | 0] }));
+    const t0 = performance.now();
+    const paso = () => { const t = performance.now() - t0; g.clearRect(0, 0, innerWidth, innerHeight);
+      P.forEach((p) => { p.vy += 0.28; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += 0.1; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.globalAlpha = Math.max(0, 1 - t / 2600); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.w / 4, p.w, p.w / 2); g.restore(); });
+      if (t < 2600) requestAnimationFrame(paso); else c.style.display = 'none'; };
+    paso();
+  }
+})();
+
+// ===== juego de plataformas sobre la propia web (se activa con «jugar» en la terminal)
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const root = document.documentElement, es = () => root.lang !== 'en';
+  const lienzo = $('#juego'), hud = $('#juego-hud'), hudF = $('#hud-f');
+  if (!lienzo) return;
+  const g = lienzo.getContext('2d');
+  // lo que sirve de plataforma: títulos, hitos, tarjetas y botones
+  const SEL = '.tit,.hero h1,.hito h3,.cert,.sk,.carta.activa,.paso,.repo,.term,.gh-cab,.datos,.btn.o,.btn.d,.form,.mail,.kick';
+  const P = { x: 80, y: 120, vx: 0, vy: 0, w: 26, h: 40, suelo: null, dir: 1, paso: 0 };
+  let activo = false, teclas = {}, raf = 0, sobre = null, aviso = 0;
+
+  function ajustar() { const d = Math.min(2, devicePixelRatio || 1); lienzo.width = innerWidth * d; lienzo.height = innerHeight * d; g.setTransform(d, 0, 0, d, 0, 0); }
+  function plataformas() {
+    const H = innerHeight, out = [];
+    $$(SEL).forEach((el) => { const r = el.getBoundingClientRect(); if (r.width > 30 && r.bottom > 0 && r.top < H && getComputedStyle(el).visibility !== 'hidden') out.push({ el, x: r.left, y: r.top, w: r.width }); });
+    out.push({ el: null, x: 0, y: H - 74, w: innerWidth });   // suelo, por encima de la barra de ayuda
+    return out;
+  }
+  function dibujarJugador() {
+    const { x, y, w, h, dir } = P, andar = Math.abs(P.vx) > 0.3 && P.suelo ? Math.sin(P.paso) : 0;
+    g.save(); g.translate(x + w / 2, y + h); g.scale(dir * 1.35, 1.35);
+    g.fillStyle = 'rgba(34,30,25,.18)'; g.beginPath(); g.ellipse(0, 0, 11, 3, 0, 0, 7); g.fill();
+    g.fillStyle = '#221e19'; g.fillRect(-7, -8, 5, 8 + andar * 2); g.fillRect(2, -8, 5, 8 - andar * 2);          // piernas
+    g.fillStyle = '#e8590c'; g.beginPath(); g.roundRect(-9, -20, 18, 13, 4); g.fill();                         // cuerpo
+    g.fillStyle = '#f4d3b4'; g.beginPath(); g.roundRect(-8, -30, 16, 12, 5); g.fill();                         // cabeza
+    g.fillStyle = '#221e19'; g.fillRect(1, -26, 3, 3); g.fillRect(-8, -31, 16, 4);                             // ojo y pelo
+    g.restore();
+  }
+  function cerca(a) { const r = a.getBoundingClientRect(); return P.x + P.w > r.left && P.x < r.right && P.y + P.h > r.top && P.y < r.bottom; }
+  function bucle() {
+    if (!activo) return;
+    const W = innerWidth, H = innerHeight;
+    // mandos
+    const izq = teclas.ArrowLeft || teclas.a, der = teclas.ArrowRight || teclas.d;
+    P.vx += (der ? 0.9 : 0) - (izq ? 0.9 : 0); P.vx *= 0.82; P.vx = Math.max(-6, Math.min(6, P.vx));
+    if (der) P.dir = 1; if (izq) P.dir = -1;
+    if (teclas.ArrowDown || teclas.s) scrollBy(0, 14);
+    // física: las plataformas son el borde de arriba de cada bloque y se mueven con el scroll
+    const pl = plataformas();
+    if (P.suelo) {
+      const f = pl.find((p) => p.el === P.suelo.el);
+      if (f && P.x + P.w > f.x && P.x < f.x + f.w) { P.y = f.y - P.h; P.vy = 0; } else P.suelo = null;
+    }
+    if (!P.suelo) {
+      const pie0 = P.y + P.h; P.vy = Math.min(P.vy + 0.7, 16); P.y += P.vy; const pie1 = P.y + P.h;
+      if (P.vy >= 0) for (const p of pl) if (P.x + P.w > p.x + 4 && P.x < p.x + p.w - 4 && pie0 <= p.y + 2 && pie1 >= p.y) { P.y = p.y - P.h; P.vy = 0; P.suelo = p; break; }
+    }
+    P.x = Math.max(0, Math.min(W - P.w, P.x + P.vx)); P.paso += Math.abs(P.vx) * 0.25;
+    if (P.y < 70) { P.y = 70; P.vy = Math.max(0, P.vy); }
+    if (P.y > H) { P.y = H - 120; P.vy = 0; }
+    // fichas ocultas: se cogen al tocarlas
+    $$('[data-oculta]:not(.cogida)').forEach((b) => { if (cerca(b)) window.__ficha && window.__ficha(b.dataset.oculta); });
+    hudF.textContent = `${$$('[data-oculta].cogida').length}/3 ${es() ? 'fichas' : 'tiles'}`;
+    // tarjeta del aro: pulsar E para abrir su caso de estudio
+    const carta = $('.carta.activa'); sobre = carta && cerca(carta) ? carta : null;
+    // pintar
+    g.clearRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(34,30,25,.12)'; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(0, H - 74 + 0.5); g.lineTo(W, H - 74 + 0.5); g.stroke(); g.setLineDash([]);
+    dibujarJugador();
+    if (sobre) { g.font = '700 13px "Instrument Sans",system-ui'; const t = es() ? 'E · abrir caso de estudio' : 'E · open case study'; const tw = g.measureText(t).width + 20;
+      g.fillStyle = '#221e19'; g.beginPath(); g.roundRect(P.x + P.w / 2 - tw / 2, P.y - 36, tw, 26, 8); g.fill(); g.fillStyle = '#fff'; g.fillText(t, P.x + P.w / 2 - tw / 2 + 10, P.y - 18); }
+    if (aviso > 0) { aviso--; }
+    raf = requestAnimationFrame(bucle);
+  }
+  const TECLAS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ', 'a', 'd', 'w', 's', 'e', 'Escape'];
+  addEventListener('keydown', (e) => {
+    if (!activo) return;
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (!TECLAS.includes(k)) return;
+    e.preventDefault();
+    if (k === 'Escape') { jugar(false); return; }
+    if ((k === 'ArrowUp' || k === ' ' || k === 'w') && P.suelo && !e.repeat) { P.vy = -13.5; P.suelo = null; }
+    if (k === 'e' && sobre) { const b = $('[data-caso]', sobre); b && b.click(); }
+    teclas[k] = true;
+  });
+  addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; teclas[k] = false; });
+  addEventListener('resize', () => activo && ajustar());
+  function jugar(on) {
+    activo = on; root.classList.toggle('jugando', on); hud.hidden = !on; teclas = {};
+    if (on) { ajustar(); P.x = 60; P.y = 90; P.vy = 0; P.suelo = null; cancelAnimationFrame(raf); raf = requestAnimationFrame(bucle); }
+    else { cancelAnimationFrame(raf); g.clearRect(0, 0, innerWidth, innerHeight); }
+  }
+  window.__jugar = jugar;
 })();

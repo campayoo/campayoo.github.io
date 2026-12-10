@@ -251,7 +251,7 @@
       contacto: () => '<a href="mailto:pcampayo07@gmail.com">pcampayo07@gmail.com</a>',
       github: () => '<a href="https://github.com/campayoo" target="_blank" rel="noopener">github.com/campayoo</a>',
       idioma: () => { $('#lang').click(); return es() ? 'Idioma: español' : 'Language: English'; },
-      jugar: () => { if (!window.__jugar) return '…'; if (matchMedia('(pointer: coarse)').matches && innerWidth < 860) return es() ? 'El juego necesita teclado: pruébalo en un ordenador.' : 'The game needs a keyboard: try it on a computer.'; inp.blur(); window.__jugar(true); return es() ? 'Modo juego activado. Flechas para moverte, ↑ o espacio para saltar, F para disparar, ↓ para bajar por la web, Esc para salir. Busca las 3 fichas.' : 'Game mode on. Arrows to move, ↑ or space to jump, F to shoot, ↓ to scroll the page, Esc to quit. Find the 3 tiles.'; },
+      jugar: () => { if (!window.__jugar) return '…'; if (matchMedia('(pointer: coarse)').matches && innerWidth < 860) return es() ? 'El juego necesita teclado: pruébalo en un ordenador.' : 'The game needs a keyboard: try it on a computer.'; inp.blur(); window.__jugar(true); return es() ? 'Modo juego activado. Flechas para moverte, ↑ para saltar (doble salto en el aire y trepar por los lados de los bloques), F para disparar, ↓ para dejarte caer, Esc para salir. Busca las 3 fichas.' : 'Game mode on. Arrows to move, ↑ to jump (double jump in the air and climb the sides of blocks), F to shoot, ↓ to drop down, Esc to quit. Find the 3 tiles.'; },
       salir: () => { window.__jugar && window.__jugar(false); return es() ? 'Modo juego desactivado.' : 'Game mode off.'; },
       clear: () => { out.innerHTML = ''; return null; },
     };
@@ -362,6 +362,7 @@
 })();
 
 // ===== juego de plataformas sobre la propia web (se activa con «jugar» en la terminal)
+// El personaje vive en coordenadas de la página: la cámara (el scroll) lo sigue al subir y al bajar.
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -369,87 +370,93 @@
   const lienzo = $('#juego'), hud = $('#juego-hud'), hudF = $('#hud-f');
   if (!lienzo) return;
   const g = lienzo.getContext('2d');
-  // lo que sirve de plataforma: títulos, hitos, tarjetas y botones
-  const SEL = '.tit,.hero h1,.hito h3,.cert,.sk,.carta.activa,.paso,.repo,.term,.gh-cab,.datos,.btn.o,.btn.d,.form,.mail,.kick';
-  const P = { x: 80, y: 120, vx: 0, vy: 0, w: 26, h: 40, suelo: null, dir: 1, paso: 0 };
-  let activo = false, teclas = {}, raf = 0, sobre = null, aviso = 0, balas = [], recarga = 0;
+  const SEL = '.tit,.hero h1,.hero .pie p,.mk-lap,.mk-tel,.mk-chip,.hito,.cert,.sk,.carta.activa,.paso,.repo,.term,.gh-cab,.datos,.frase,.btn,.form,.mail,.kick,.gh';
+  const P = { x: 80, y: 0, vx: 0, vy: 0, w: 26, h: 40, suelo: null, dir: 1, paso: 0, saltos: 0, pared: 0 };
+  let activo = false, teclas = {}, raf = 0, sobre = null, balas = [], recarga = 0, caida = 0, camY = 0;
   const capa = document.createElement('div'); capa.className = 'marcas'; capa.setAttribute('aria-hidden', 'true'); document.body.appendChild(capa);
-  function marcar(x, y) {   // deja una mancha de pintura pegada a la página (se mueve con el scroll)
+  function marcar(x, yDoc) {
     const m = document.createElement('span'); m.className = 'marca';
-    m.style.cssText = `left:${x}px;top:${y + scrollY}px;--t:${14 + Math.random() * 16}px;--r:${(Math.random() * 360) | 0}deg`;
-    capa.appendChild(m); if (capa.children.length > 140) capa.firstChild.remove();
-    capa.style.height = document.documentElement.scrollHeight + 'px';
+    m.style.cssText = `left:${x}px;top:${yDoc}px;--t:${14 + Math.random() * 16}px;--r:${(Math.random() * 360) | 0}deg`;
+    capa.appendChild(m); if (capa.children.length > 160) capa.firstChild.remove();
+    capa.style.height = root.scrollHeight + 'px';
   }
-  function disparar() {
-    if (recarga > 0) return; recarga = 9;
-    balas.push({ x: P.x + P.w / 2 + P.dir * 14, y: P.y + P.h * 0.45, vx: P.dir * 15, vida: 90 });
-  }
-
   function ajustar() { const d = Math.min(2, devicePixelRatio || 1); lienzo.width = innerWidth * d; lienzo.height = innerHeight * d; g.setTransform(d, 0, 0, d, 0, 0); }
-  function plataformas() {
-    const H = innerHeight, out = [];
-    $$(SEL).forEach((el) => { const r = el.getBoundingClientRect(); if (r.width > 30 && r.bottom > 0 && r.top < H && getComputedStyle(el).visibility !== 'hidden') out.push({ el, x: r.left, y: r.top, w: r.width }); });
-    out.push({ el: null, x: 0, y: H - 74, w: innerWidth });   // suelo, por encima de la barra de ayuda
+  function bloques() {   // rectángulos de la página (en coordenadas de documento) cerca de la cámara
+    const H = innerHeight, sy = scrollY, out = [];
+    $$(SEL).forEach((el) => { const r = el.getBoundingClientRect(); if (r.width > 30 && r.height > 8 && r.bottom > -H && r.top < H * 2 && getComputedStyle(el).visibility !== 'hidden') out.push({ el, x: r.left, y: r.top + sy, w: r.width, h: r.height }); });
+    const fondo = root.scrollHeight - 2; out.push({ el: null, x: 0, y: fondo, w: innerWidth, h: 10 });
     return out;
   }
-  function dibujarJugador() {
-    const { x, y, w, h, dir } = P, andar = Math.abs(P.vx) > 0.3 && P.suelo ? Math.sin(P.paso) : 0;
+  function dibujarJugador(x, y) {
+    const { w, h, dir } = P, andar = Math.abs(P.vx) > 0.3 && P.suelo ? Math.sin(P.paso) : 0, trepa = P.pared !== 0;
     g.save(); g.translate(x + w / 2, y + h); g.scale(dir * 1.35, 1.35);
-    g.fillStyle = 'rgba(34,30,25,.18)'; g.beginPath(); g.ellipse(0, 0, 11, 3, 0, 0, 7); g.fill();
-    g.fillStyle = '#221e19'; g.fillRect(-7, -8, 5, 8 + andar * 2); g.fillRect(2, -8, 5, 8 - andar * 2);          // piernas
-    g.fillStyle = '#e8590c'; g.beginPath(); g.roundRect(-9, -20, 18, 13, 4); g.fill();                         // cuerpo
-    g.fillStyle = '#f4d3b4'; g.beginPath(); g.roundRect(-8, -30, 16, 12, 5); g.fill();                         // cabeza
-    g.fillStyle = '#221e19'; g.fillRect(1, -26, 3, 3); g.fillRect(-8, -31, 16, 4);                             // ojo y pelo
+    if (P.suelo) { g.fillStyle = 'rgba(34,30,25,.18)'; g.beginPath(); g.ellipse(0, 0, 11, 3, 0, 0, 7); g.fill(); }
+    g.fillStyle = '#221e19'; g.fillRect(-7, -8, 5, 8 + andar * 2); g.fillRect(2, -8, 5, 8 - andar * 2);
+    g.fillStyle = '#e8590c'; g.beginPath(); g.roundRect(-9, -20, 18, 13, 4); g.fill();
+    g.fillStyle = '#f4d3b4'; g.beginPath(); g.roundRect(-8, -30, 16, 12, 5); g.fill();
+    g.fillStyle = '#221e19'; g.fillRect(1, -26, 3, 3); g.fillRect(-8, -31, 16, 4);
+    g.fillStyle = '#221e19'; if (trepa) { g.fillRect(6, -22, 6, 3); g.fillRect(6, -14, 6, 3); } else g.fillRect(6, -16, 7, 3);   // brazos / pistola
     g.restore();
   }
-  function cerca(a) { const r = a.getBoundingClientRect(); return P.x + P.w > r.left && P.x < r.right && P.y + P.h > r.top && P.y < r.bottom; }
+  const toca = (a, r) => a.x + a.w > r.x && a.x < r.x + r.w && a.y + a.h > r.y && a.y < r.y + r.h;
   function bucle() {
     if (!activo) return;
     const W = innerWidth, H = innerHeight;
-    // mandos
-    const izq = teclas.ArrowLeft || teclas.a, der = teclas.ArrowRight || teclas.d;
+    const izq = teclas.ArrowLeft || teclas.a, der = teclas.ArrowRight || teclas.d, arriba = teclas.ArrowUp || teclas.w || teclas[' '];
     P.vx += (der ? 0.9 : 0) - (izq ? 0.9 : 0); P.vx *= 0.82; P.vx = Math.max(-6, Math.min(6, P.vx));
     if (der) P.dir = 1; if (izq) P.dir = -1;
-    if (teclas.ArrowDown || teclas.s) scrollBy(0, 14);
-    // física: las plataformas son el borde de arriba de cada bloque y se mueven con el scroll
-    const pl = plataformas();
+    const bl = bloques();
+    // ↓ sobre un bloque: dejarse caer a través de él
+    if ((teclas.ArrowDown || teclas.s) && P.suelo && P.suelo.el) { caida = 14; P.suelo = null; P.vy = 2; }
+    if (caida > 0) caida--;
+    // movimiento horizontal y paredes para trepar (los lados de los bloques)
+    // los lados de los bloques son paredes: frenan al personaje y se pueden trepar
+    let nx = Math.max(0, Math.min(W - P.w, P.x + P.vx)); P.pared = 0;
+    for (const b of bl) { if (!b.el || b.h < 30) continue;
+      const lateral = P.y + P.h > b.y + 6 && P.y < b.y + b.h - 4;
+      if (!lateral) continue;
+      if (P.x + P.w <= b.x + 1 && nx + P.w > b.x) { nx = b.x - P.w; P.vx = 0; }
+      if (P.x >= b.x + b.w - 1 && nx < b.x + b.w) { nx = b.x + b.w; P.vx = 0; }
+      if (der && Math.abs(nx + P.w - b.x) < 2) P.pared = 1;
+      if (izq && Math.abs(nx - (b.x + b.w)) < 2) P.pared = -1; }
+    P.x = nx;
+    if (P.pared && arriba) { P.vy = -4.2; P.suelo = null; P.saltos = 1; }
+    // de pie sobre un bloque: lo sigue aunque se mueva (secciones fijas, aro…)
     if (P.suelo) {
-      const f = pl.find((p) => p.el === P.suelo.el);
-      if (f && P.x + P.w > f.x && P.x < f.x + f.w) { P.y = f.y - P.h; P.vy = 0; } else P.suelo = null;
+      const f = bl.find((b) => b.el === P.suelo.el);
+      if (f && P.x + P.w > f.x && P.x < f.x + f.w) { P.y = f.y - P.h; P.vy = 0; P.saltos = 0; } else P.suelo = null;
     }
     if (!P.suelo) {
-      const pie0 = P.y + P.h; P.vy = Math.min(P.vy + 0.7, 16); P.y += P.vy; const pie1 = P.y + P.h;
-      if (P.vy >= 0) for (const p of pl) if (P.x + P.w > p.x + 4 && P.x < p.x + p.w - 4 && pie0 <= p.y + 2 && pie1 >= p.y) { P.y = p.y - P.h; P.vy = 0; P.suelo = p; break; }
+      const pie0 = P.y + P.h; P.vy = Math.min(P.vy + (P.pared && arriba ? 0 : 0.7), 15); P.y += P.vy; const pie1 = P.y + P.h;
+      if (P.vy >= 0 && caida === 0) for (const b of bl) if (P.x + P.w > b.x + 4 && P.x < b.x + b.w - 4 && pie0 <= b.y + 3 && pie1 >= b.y) { P.y = b.y - P.h; P.vy = 0; P.suelo = b; P.saltos = 0; break; }
     }
-    P.x = Math.max(0, Math.min(W - P.w, P.x + P.vx)); P.paso += Math.abs(P.vx) * 0.25;
-    if (P.y < 70) { P.y = 70; P.vy = Math.max(0, P.vy); }
-    if (P.y > H) { P.y = H - 120; P.vy = 0; }
-    // balas: chocan con los bloques de la web y dejan marca
+    if (P.y < 60) { P.y = 60; P.vy = Math.max(0, P.vy); }
+    P.paso += Math.abs(P.vx) * 0.25;
+    // cámara: el scroll sigue al personaje, también hacia arriba
+    const meta = Math.max(0, Math.min(root.scrollHeight - H, P.y - H * 0.55));
+    camY += (meta - camY) * 0.12; if (Math.abs(camY - scrollY) > 0.5) scrollTo(0, camY);
+    const vy = P.y - scrollY;   // posición en pantalla
+    // disparos
     if (recarga > 0) recarga--;
-    if (teclas.f || teclas.x || teclas.j) disparar();
-    const blancos = pl.filter((p) => p.el).map((p) => ({ p, r: p.el.getBoundingClientRect() }));
+    if ((teclas.f || teclas.x || teclas.j) && recarga === 0) { recarga = 9; balas.push({ x: P.x + P.w / 2 + P.dir * 16, y: P.y + P.h * 0.5, vx: P.dir * 15, vida: 90 }); }
     balas = balas.filter((b) => {
       b.x += b.vx; b.vida--;
-      const oc = $$('[data-oculta]:not(.cogida)').find((o) => { const r = o.getBoundingClientRect(); return b.x > r.left && b.x < r.right && b.y > r.top && b.y < r.bottom; });
+      const oc = $$('[data-oculta]:not(.cogida)').find((o) => { const r = o.getBoundingClientRect(); return b.x > r.left && b.x < r.right && b.y - scrollY > r.top && b.y - scrollY < r.bottom; });
       if (oc) { window.__ficha && window.__ficha(oc.dataset.oculta); marcar(b.x, b.y); return false; }
-      const t = blancos.find(({ r }) => b.x > r.left && b.x < r.right && b.y > r.top && b.y < r.bottom);
-      if (t) { marcar(b.x, b.y); return false; }
+      if (bl.some((k) => k.el && b.x > k.x && b.x < k.x + k.w && b.y > k.y && b.y < k.y + k.h)) { marcar(b.x, b.y); return false; }
       if (b.x < 2 || b.x > W - 2) { marcar(Math.max(4, Math.min(W - 4, b.x)), b.y); return false; }
       return b.vida > 0;
     });
-    // fichas ocultas: se cogen al tocarlas
-    $$('[data-oculta]:not(.cogida)').forEach((b) => { if (cerca(b)) window.__ficha && window.__ficha(b.dataset.oculta); });
+    $$('[data-oculta]:not(.cogida)').forEach((o) => { const r = o.getBoundingClientRect(); if (P.x + P.w > r.left && P.x < r.right && vy + P.h > r.top && vy < r.bottom) window.__ficha && window.__ficha(o.dataset.oculta); });
     hudF.textContent = `${$$('[data-oculta].cogida').length}/3 ${es() ? 'fichas' : 'tiles'}`;
-    // tarjeta del aro: pulsar E para abrir su caso de estudio
-    const carta = $('.carta.activa'); sobre = carta && cerca(carta) ? carta : null;
+    const carta = $('.carta.activa'); sobre = null;
+    if (carta) { const r = carta.getBoundingClientRect(); if (P.x + P.w > r.left && P.x < r.right && vy + P.h > r.top - 10 && vy < r.bottom) sobre = carta; }
     // pintar
     g.clearRect(0, 0, W, H);
-    g.strokeStyle = 'rgba(34,30,25,.12)'; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(0, H - 74 + 0.5); g.lineTo(W, H - 74 + 0.5); g.stroke(); g.setLineDash([]);
-    balas.forEach((b) => { g.fillStyle = 'rgba(232,89,12,.25)'; g.beginPath(); g.ellipse(b.x - b.vx * 0.8, b.y, 12, 3, 0, 0, 7); g.fill(); g.fillStyle = '#e8590c'; g.beginPath(); g.arc(b.x, b.y, 4.5, 0, 7); g.fill(); });
-    dibujarJugador();
+    balas.forEach((b) => { const by = b.y - scrollY; g.fillStyle = 'rgba(232,89,12,.25)'; g.beginPath(); g.ellipse(b.x - b.vx * 0.8, by, 12, 3, 0, 0, 7); g.fill(); g.fillStyle = '#e8590c'; g.beginPath(); g.arc(b.x, by, 4.5, 0, 7); g.fill(); });
+    dibujarJugador(P.x, vy);
     if (sobre) { g.font = '700 13px "Instrument Sans",system-ui'; const t = es() ? 'E · abrir caso de estudio' : 'E · open case study'; const tw = g.measureText(t).width + 20;
-      g.fillStyle = '#221e19'; g.beginPath(); g.roundRect(P.x + P.w / 2 - tw / 2, P.y - 36, tw, 26, 8); g.fill(); g.fillStyle = '#fff'; g.fillText(t, P.x + P.w / 2 - tw / 2 + 10, P.y - 18); }
-    if (aviso > 0) { aviso--; }
+      g.fillStyle = '#221e19'; g.beginPath(); g.roundRect(P.x + P.w / 2 - tw / 2, vy - 40, tw, 26, 8); g.fill(); g.fillStyle = '#fff'; g.fillText(t, P.x + P.w / 2 - tw / 2 + 10, vy - 22); }
     raf = requestAnimationFrame(bucle);
   }
   const TECLAS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ', 'a', 'd', 'w', 's', 'e', 'f', 'x', 'j', 'Escape'];
@@ -460,18 +467,19 @@
     if (!TECLAS.includes(k)) return;
     e.preventDefault();
     if (k === 'Escape') { jugar(false); return; }
-    if ((k === 'ArrowUp' || k === ' ' || k === 'w') && P.suelo && !e.repeat) { P.vy = -13.5; P.suelo = null; }
+    if ((k === 'ArrowUp' || k === ' ' || k === 'w') && !e.repeat && !P.pared && P.saltos < 2) { P.vy = P.saltos ? -11.5 : -13.5; P.suelo = null; P.saltos++; }   // salto y doble salto
     if (k === 'e' && sobre) { const b = $('[data-caso]', sobre); b && b.click(); }
     teclas[k] = true;
   });
   addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; teclas[k] = false; });
+  addEventListener('wheel', (e) => { if (activo) { P.y += e.deltaY; P.suelo = null; } }, { passive: true });   // con la rueda el personaje «viaja» por la página
   addEventListener('resize', () => activo && ajustar());
   function jugar(on) {
     activo = on; root.classList.toggle('jugando', on); hud.hidden = !on; teclas = {};
-    if (on) { ajustar(); P.x = 60; P.y = 90; P.vy = 0; P.suelo = null; cancelAnimationFrame(raf); raf = requestAnimationFrame(bucle); }
+    if (on) { ajustar(); camY = scrollY; P.x = 60; P.y = scrollY + 120; P.vy = 0; P.vx = 0; P.suelo = null; P.saltos = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(bucle); }
     else { cancelAnimationFrame(raf); balas = []; g.clearRect(0, 0, innerWidth, innerHeight); }
   }
-  window.__jugar = jugar;
+  window.__jugar = jugar; window.__juegoP = P;
 })();
 
 // ===== animaciones finas: escalonado, contadores, línea de títulos, menú y portada
@@ -482,7 +490,20 @@
   $$('.hito').forEach((h, i) => h.style.setProperty('--n', i));
   $$('.cert').forEach((h, i) => h.style.setProperty('--n', i));
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('ver'); io.unobserve(e.target); } }), { threshold: 0.5 });
-  $$('.tit').forEach((t) => io.observe(t));
+  // se observa el contenedor: el título empieza recortado y el observador no lo vería
+  const ioT = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { const t = e.target.__tit; t.classList.add('ver'); t.closest('.certs-cab') && t.closest('.certs-cab').classList.add('ver'); ioT.unobserve(e.target); } }), { threshold: 0.3 });
+  $$('.tit').forEach((t) => { const c = t.parentElement; c.__tit = t; ioT.observe(c); });
+  $$('.firma').forEach((t) => io.observe(t));
+  $$('.stack .sk').forEach((k, i) => k.style.setProperty('--n', i));
+  const ioS = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('ver'); ioS.unobserve(e.target); } }), { threshold: 0.25 });
+  $$('.stack,.paso').forEach((t) => ioS.observe(t));
+  // volver arriba con el progreso de lectura
+  const arriba = $('#arriba'), arP = $('#ar-p');
+  if (arriba) addEventListener('scroll', () => { const p = scrollY / (document.documentElement.scrollHeight - innerHeight); arriba.classList.toggle('ver', scrollY > innerHeight * 0.8); arP.style.strokeDashoffset = (131.95 * (1 - p)).toFixed(1); }, { passive: true });
+  // cifras de los casos de estudio que suben al abrirlos
+  const caso = $('#caso');
+  if (caso && !calma) new MutationObserver(() => { if (!caso.open) return; $$('.caso-cifras b', caso).forEach((b) => { const m = b.textContent.match(/^(\d+)(.*)$/); if (!m) return; const fin = +m[1], suf = m[2], t0 = performance.now();
+    const paso = (t) => { const k = Math.min(1, (t - t0) / 1100); b.textContent = Math.round(fin * (1 - Math.pow(1 - k, 3))) + suf; if (k < 1) requestAnimationFrame(paso); }; requestAnimationFrame(paso); }); }).observe(caso, { attributes: true, attributeFilter: ['open'] });
   // contadores que suben
   const ioC = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return; ioC.unobserve(e.target);

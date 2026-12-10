@@ -647,3 +647,39 @@ html:not(.jugando) .marcas{display:none}
 .mk-tel img,.mk-pant img{height:auto}
 .mk-tel{top:16%}
 @media (max-width:980px){.hero-vis{height:auto;aspect-ratio:16/11;max-width:520px}}
+
+/* ===== versión 9: más animaciones, sobrias ===== */
+/* títulos que se descubren de abajo arriba */
+.tit{clip-path:inset(0 0 100% 0);transform:translateY(18px);transition:clip-path 1s var(--ease),transform 1s var(--ease)}
+.tit.ver,.proy .tit{clip-path:inset(0 0 -20px 0);transform:none}
+.certs-cab p,.stack-cab p,.proy .cab p{opacity:0;transform:translateY(12px);transition:opacity .8s .3s,transform .8s .3s var(--ease)}
+.certs-cab.ver p,.stack.ver .stack-cab p,.proy .cab p{opacity:1;transform:none}
+/* tarjetas del stack que suben una tras otra */
+.stack .sk{opacity:0;transform:translateY(40px);transition:opacity .8s var(--ease),transform .8s var(--ease),background .3s;transition-delay:calc(var(--n,0) * 80ms)}
+.stack.ver .sk{opacity:1;transform:none}
+/* hitos con realce al pasar */
+.hito{border-radius:14px;transition:opacity .7s,transform .7s var(--ease),background .3s,padding .3s}
+.hito:hover{background:rgba(255,255,255,.55);padding-left:18px;padding-right:18px}
+.hito:hover::before{transform:scale(1.25)}
+.hito::before{transition:background .4s,transform .3s var(--ease)}
+/* repos que entran escalonados */
+.repo{animation:sube-r .7s var(--ease) both}
+.repo:nth-child(2){animation-delay:.08s}.repo:nth-child(3){animation-delay:.16s}.repo:nth-child(4){animation-delay:.24s}.repo:nth-child(5){animation-delay:.32s}.repo:nth-child(6){animation-delay:.4s}
+@keyframes sube-r{from{opacity:0;transform:translateY(16px)}}
+/* pasos: el contenido entra cuando la tarjeta llega */
+.paso > *{opacity:0;transform:translateY(14px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.paso.ver > *{opacity:1;transform:none}
+.paso.ver > div{transition-delay:.12s}
+/* volver arriba con el progreso de lectura */
+.arriba{position:fixed;right:22px;bottom:22px;z-index:40;width:48px;height:48px;border-radius:50%;background:var(--papel);display:grid;place-items:center;text-decoration:none;color:var(--ink);font-weight:700;box-shadow:0 12px 26px -16px rgba(40,25,10,.45);opacity:0;transform:translateY(16px) scale(.9);transition:opacity .4s,transform .4s var(--ease);pointer-events:none}
+.arriba.ver{opacity:1;transform:none;pointer-events:auto}
+.arriba svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ar-f{fill:none;stroke:var(--line);stroke-width:2.5}
+.ar-p{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:131.95;stroke-dashoffset:131.95}
+.arriba:hover{transform:translateY(-3px)}
+html.jugando .arriba{display:none}
+/* firma grande en el pie */
+.firma{font:800 clamp(2.6rem,9.5vw,8.6rem)/1 var(--display);letter-spacing:-.05em;color:#e2d6c5;white-space:nowrap;overflow:hidden;text-align:center;padding:40px 0 10px;opacity:0;transform:translateY(30px);transition:opacity 1.2s var(--ease),transform 1.2s var(--ease),letter-spacing 1.4s var(--ease)}
+.firma.ver{opacity:1;transform:none;letter-spacing:-.035em}
+@media (prefers-reduced-motion:reduce){.tit,.stack .sk,.paso > *,.firma,.certs-cab p,.stack-cab p{clip-path:none;opacity:1;transform:none}}
+.firma{margin-bottom:8px}

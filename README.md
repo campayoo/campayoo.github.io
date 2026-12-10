@@ -2,11 +2,12 @@
 
 Mi web personal y portfolio: **https://campayoo.github.io**
 
-- **Museo de mi CV:** cinco salas en 3D (Three.js) de formas distintas —vestíbulo redondo, Formación, Experiencia octogonal, Idiomas y Competencias— que se recorren con el scroll. Cada parada es un «premio» en su vitrina con una ficha al lado: fechas, lugar, horas, tareas y herramientas.
-- **Proyectos:** recorrido al estilo de YAAS: portada con palabra gigante, tarjetas que entran volando, carrusel automático y sala de cada proyecto.
-- **CV en PDF** de una página, en español e inglés (`cv/`), y un apartado «Por qué encajo en vuestro equipo».
-- **CV en texto** para leerlo de un vistazo, en español e inglés.
+- **Portada** con mi nombre y una esfera que se mueve al bajar.
+- **Sobre mí**: el texto se va encendiendo palabra a palabra con el scroll.
+- **Trayectoria**: formación y experiencia en una línea que se dibuja mientras bajas.
+- **Proyectos**: un aro tumbado que gira a tu alrededor con el scroll; el proyecto del centro se abre con su descripción y los enlaces para probarlo, ver el código o leer su guía.
+- **Contacto** y **CV en PDF** en español e inglés (`cv/`).
 
-Hecha a mano con HTML, CSS y JavaScript, sin frameworks. Three.js va incluido en `vendor/`. Si el navegador no tiene 3D o tiene las animaciones reducidas, el museo se muestra como tarjetas.
+Hecha a mano con HTML, CSS y JavaScript, sin frameworks ni librerías 3D, para que cargue rápido. Si el navegador tiene las animaciones reducidas, todo se muestra quieto y los proyectos salen como tarjetas.
 
 Se publica sola con GitHub Pages desde la rama `main`.

@@ -123,7 +123,7 @@
   if (calma) cartas.forEach((c) => { c.inert = false; c.classList.add('activa'); });
 })();
 
-// ===== extras: carga, cursor, botones magnéticos, inclinación, títulos, fondo, terminal, GitHub, demo, huevos, pantalla completa
+// ===== extras: carga, cursor, botones magnéticos, inclinación, títulos, fondo, terminal, GitHub, demo, casos de estudio, CV y formulario
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -157,7 +157,7 @@
     const mover = () => { cx += (x - cx) * 0.22; cy += (y - cy) * 0.22; c.style.transform = `translate3d(${cx}px,${cy}px,0)`; requestAnimationFrame(mover); };
     mover();
     addEventListener('pointerover', (e) => {
-      const carta = e.target.closest('.carta.activa,.repo'), link = e.target.closest('a,button,.ficha,input');
+      const carta = e.target.closest('.carta.activa,.repo,.cert'), link = e.target.closest('a,button,.ficha,input');
       c.classList.toggle('ver', !!carta && !e.target.closest('.btn'));
       c.classList.toggle('sobre', !!link && !c.classList.contains('ver'));
       ct.textContent = carta ? (es() ? 'Ver' : 'View') : '';
@@ -196,38 +196,101 @@
   const fondo = () => { const m = innerHeight * 0.5; let bg = '#f6f1e7'; zonas.forEach((z) => { const r = z.getBoundingClientRect(); if (r.top < m && r.bottom > m) bg = z.dataset.bg; }); if (document.body.style.backgroundColor !== bg) document.body.style.backgroundColor = bg; };
   addEventListener('scroll', fondo, { passive: true }); fondo();
 
-  /* proyecto a pantalla completa al pulsar «Ver más» */
-  $$('.carta .btn[href^="proyectos/"]').forEach((a) => a.addEventListener('click', (e) => {
-    if (calma || e.metaKey || e.ctrlKey) return;
-    e.preventDefault();
-    const carta = a.closest('.carta'), r = carta.getBoundingClientRect(), d = document.createElement('div');
-    d.className = 'expande'; d.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;--c:${getComputedStyle(carta).getPropertyValue('--c')}`;
-    d.innerHTML = `<span>${carta.getAttribute('aria-label')}</span>`; document.body.appendChild(d);
-    requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('lleno')));
-    setTimeout(() => { location.href = a.href; }, 750);
-  }));
-  addEventListener('pageshow', () => $$('.expande').forEach((d) => d.remove()));
-
-  /* huevos de EGG WARS: código Konami o «huevos» en la terminal */
-  const lienzo = $('#huevos');
-  function huevos() {
-    if (!lienzo || calma) return;
-    const g = lienzo.getContext('2d'), dpr = Math.min(2, devicePixelRatio);
-    lienzo.width = innerWidth * dpr; lienzo.height = innerHeight * dpr; lienzo.style.display = 'block'; g.scale(dpr, dpr);
-    const H = Array.from({ length: 70 }, () => ({ x: Math.random() * innerWidth, y: -40 - Math.random() * innerHeight, v: 3 + Math.random() * 5, r: Math.random() * 6, w: (Math.random() - 0.5) * 0.1, s: 14 + Math.random() * 14 }));
-    const t0 = performance.now();
-    const dib = () => {
-      g.clearRect(0, 0, innerWidth, innerHeight); let vivos = 0;
-      H.forEach((h) => { h.y += h.v; h.r += h.w; if (h.y < innerHeight + 40) vivos++;
-        g.save(); g.translate(h.x, h.y); g.rotate(h.r); g.fillStyle = '#fff6e6'; g.strokeStyle = '#d9b98f'; g.lineWidth = 2;
-        g.beginPath(); g.ellipse(0, 0, h.s * 0.75, h.s, 0, 0, 7); g.fill(); g.stroke();
-        g.fillStyle = '#1b1712'; g.beginPath(); g.arc(-h.s * 0.25, -h.s * 0.2, h.s * 0.09, 0, 7); g.arc(h.s * 0.25, -h.s * 0.2, h.s * 0.09, 0, 7); g.fill(); g.restore(); });
-      if (vivos && performance.now() - t0 < 8000) requestAnimationFrame(dib); else lienzo.style.display = 'none';
-    };
-    dib();
+  /* caso de estudio: la tarjeta se expande y se abre la ficha completa del proyecto */
+  const CASOS = {
+    'Pauta': { img: 'img/pauta-planning.jpg', vivo: 'https://campayoo.github.io/EBAUTrainer/app/', cod: 'https://github.com/campayoo/EBAUTrainer', guia: 'proyectos/pauta.html',
+      tipo: ['Aplicación web educativa', 'Educational web app'],
+      res: ['Un profesor virtual que planifica cada día de estudio para la PAU valenciana.', 'A virtual teacher that plans every study day for the Valencian university entrance exam.'],
+      prob: ['Preparar la PAU sin saber qué tocaba estudiar cada día ni cuánto quedaba por repasar.', 'Preparing for the exam without knowing what to study each day or how much was left.'],
+      sol: ['Un planning que reparte las sesiones según la fecha del examen y el progreso real, con lecciones que se corrigen al momento y que funciona sin conexión.', 'A plan that spreads sessions around the exam date and real progress, with lessons marked instantly, and that works offline.'],
+      papel: ['Todo el proyecto: idea, diseño, contenidos, programación y publicación.', 'The whole project: idea, design, content, code and publishing.'],
+      tec: ['JavaScript', 'PWA', 'KaTeX', 'Service Worker', 'GitHub Pages'],
+      cifras: [['133', 'lecciones', 'lessons'], ['PWA', 'instalable y sin conexión', 'installable, offline'], ['Varias', 'asignaturas', 'subjects']] },
+    'SplitWallet': { img: 'img/sw-mundo.jpg', vivo: 'https://split-wallet-ten.vercel.app', cod: 'https://github.com/campayoo/SplitWallet', guia: 'proyectos/splitwallet.html',
+      tipo: ['App móvil instalable', 'Installable mobile app'],
+      res: ['Gastos personales y gastos de grupo en una sola app que se instala desde el navegador.', 'Personal and group expenses in one app that installs from the browser.'],
+      prob: ['Llevar mis gastos y repartir los de un viaje entre amigos sin hojas de cálculo ni cuentas que no cuadran.', 'Tracking my spending and splitting trip costs with friends without spreadsheets or numbers that never add up.'],
+      sol: ['Movimientos, presupuestos, huchas y grupos que calculan quién debe a quién con el menor número de pagos. Varias monedas, bloqueo con PIN o huella e informe mensual en PDF.', 'Transactions, budgets, savings goals and groups that work out who owes whom with the fewest payments. Multiple currencies, PIN or fingerprint lock and a monthly PDF report.'],
+      papel: ['Diseño de la interfaz, base de datos local, lógica de reparto, pruebas y despliegue continuo.', 'Interface design, local database, settling logic, tests and continuous deployment.'],
+      tec: ['React', 'TypeScript', 'Tailwind CSS', 'IndexedDB (Dexie)', 'Vite', 'Vitest', 'Vercel'],
+      cifras: [['35', 'pruebas automáticas', 'automated tests'], ['18', 'monedas', 'currencies'], ['100 %', 'sin conexión', 'offline']] },
+    'RummiKaos': { img: 'img/rk-partida.jpg', vivo: 'https://campayoo.github.io/RummiKaos/', cod: 'https://github.com/campayoo/RummiKaos', guia: 'proyectos/rummikaos.html',
+      tipo: ['Videojuego multijugador', 'Multiplayer game'],
+      res: ['Rummikub en 3D y en primera persona para jugar online con amigos.', 'First-person 3D Rummikub to play online with friends.'],
+      prob: ['Jugar a Rummikub a distancia respetando unas reglas complejas, sin trampas involuntarias.', 'Playing Rummikub remotely with complex rules enforced, without accidental cheating.'],
+      sol: ['Un servidor que valida cada jugada y sincroniza a los jugadores en tiempo real, con una mesa en 3D y minijuegos entre rondas.', 'A server that validates every move and keeps players in sync in real time, with a 3D table and minigames between rounds.'],
+      papel: ['Motor de reglas, servidor en tiempo real, escena 3D y pruebas.', 'Rules engine, real-time server, 3D scene and tests.'],
+      tec: ['Three.js', 'Node.js', 'Socket.IO', 'Vite'],
+      cifras: [['43', 'pruebas de reglas', 'rule tests'], ['16', 'minijuegos', 'minigames'], ['4', 'jugadores a la vez', 'players at once']] },
+    'Champions Elite': { img: null, vivo: null, cod: 'https://github.com/campayoo/ProyectoChampions', guia: 'proyectos/champions.html',
+      tipo: ['Aplicación de escritorio · Java', 'Desktop application · Java'],
+      res: ['Un simulador de la Champions League hecho en Java.', 'A Champions League simulator built in Java.'],
+      prob: ['Poner en práctica la programación orientada a objetos con un proyecto grande y con pruebas.', 'Putting object-oriented programming into practice with a large, tested project.'],
+      sol: ['Competición completa, mercado de fichajes y pizarra táctica en una aplicación de escritorio.', 'A full competition, transfer market and tactics board in a desktop application.'],
+      papel: ['Modelo de clases, interfaz en Swing y pruebas unitarias.', 'Class model, Swing interface and unit tests.'],
+      tec: ['Java 17', 'Swing', 'JUnit 5'],
+      cifras: [['Java 17', 'POO', 'OOP'], ['JUnit 5', 'pruebas unitarias', 'unit tests'], ['Swing', 'escritorio', 'desktop']] },
+    'EGG WARS': { img: 'img/eg-banner.jpg', vivo: 'https://campayoo.github.io/EggWars/', cod: 'https://github.com/campayoo/EggWars', guia: 'proyectos/eggwars.html',
+      tipo: ['Videojuego en red', 'Network game'],
+      res: ['Un shooter 3D multijugador para jugar con toda la clase.', 'A multiplayer 3D shooter to play with the whole class.'],
+      prob: ['Montar partidas multijugador rápidas en el aula, en red local y también por internet.', 'Running quick multiplayer games in the classroom, over the local network and online.'],
+      sol: ['Un servidor de partidas propio que sincroniza a los jugadores, con varios mapas en 3D y bots.', 'Its own game server that keeps players in sync, with several 3D maps and bots.'],
+      papel: ['Servidor, sincronización en red, mapas y despliegue.', 'Server, network sync, maps and deployment.'],
+      tec: ['Three.js', 'Node.js', 'Socket.IO', 'Render', 'Vercel'],
+      cifras: [['3D', 'en el navegador', 'in the browser'], ['LAN', 'y online', 'and online'], ['Bots', 'para practicar', 'to practise']] },
+  };
+  const dlgCaso = $('#caso'), cuerpoCaso = $('#caso-c');
+  const L2 = (a) => (es() ? a[0] : a[1]);
+  function abrirCaso(nombre, color) {
+    const c = CASOS[nombre]; if (!c || !dlgCaso) return false;
+    const btn = (href, txt, cl = '') => href ? `<a class="btn ${cl}" href="${href}"${href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${txt}</a>` : '';
+    cuerpoCaso.innerHTML = `<header class="caso-cab" style="--c:${color}"><small>${L2(c.tipo)}</small><h2 id="caso-t">${nombre}</h2><p>${L2(c.res)}</p></header>`
+      + (c.img ? `<img class="caso-img" src="${c.img}" alt="">` : '')
+      + `<div class="caso-cuerpo"><div class="caso-cifras">${c.cifras.map((x) => `<div><b>${x[0]}</b>${es() ? x[1] : x[2]}</div>`).join('')}</div>`
+      + `<section><h3>${es() ? 'El problema' : 'The problem'}</h3><p>${L2(c.prob)}</p></section>`
+      + `<section><h3>${es() ? 'La solución' : 'The solution'}</h3><p>${L2(c.sol)}</p></section>`
+      + `<section><h3>${es() ? 'Mi papel' : 'My role'}</h3><p>${L2(c.papel)}</p></section>`
+      + `<section><h3>${es() ? 'Tecnologías' : 'Technologies'}</h3><ul class="caso-tags">${c.tec.map((t) => `<li>${t}</li>`).join('')}</ul></section>`
+      + `<div class="caso-bts">${btn(c.vivo, es() ? 'Probar' : 'Try it', 'd')}${btn(c.cod, es() ? 'Ver el código' : 'View the code')}${btn(c.guia, es() ? 'Guía completa' : 'Full guide')}</div></div>`;
+    dlgCaso.showModal(); $('.caso-in', dlgCaso).scrollTop = 0; return true;
   }
-  const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']; let kp = 0;
-  addEventListener('keydown', (e) => { kp = e.key === KONAMI[kp] || e.key.toLowerCase() === KONAMI[kp] ? kp + 1 : (e.key === KONAMI[0] ? 1 : 0); if (kp === KONAMI.length) { kp = 0; huevos(); } });
+  $$('[data-caso]').forEach((a) => a.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey) return;
+    const carta = a.closest('.carta'), nombre = carta.getAttribute('aria-label'), color = getComputedStyle(carta).getPropertyValue('--c').trim();
+    e.preventDefault();
+    if (calma) { abrirCaso(nombre, color); return; }
+    const r = carta.getBoundingClientRect(), d = document.createElement('div');
+    d.className = 'expande'; d.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;--c:${color}`;
+    d.innerHTML = `<span>${nombre}</span>`; document.body.appendChild(d);
+    requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('lleno')));
+    setTimeout(() => { abrirCaso(nombre, color); d.style.opacity = 0; setTimeout(() => d.remove(), 400); }, 650);
+  }));
+  /* vista previa del CV */
+  const dlgCv = $('#cvv'), marco = $('#cvv-f');
+  $$('[data-ver-cv]').forEach((b) => b.addEventListener('click', () => {
+    const url = es() ? 'cv/Pablo-Campayo-CV-es.pdf' : 'cv/Pablo-Campayo-CV-en.pdf';
+    if (innerWidth < 700) { open(url, '_blank'); return; }   // en el móvil el PDF se abre mejor en su visor
+    marco.src = url + '#view=FitH'; dlgCv.showModal();
+  }));
+  $$('dialog').forEach((d) => {
+    d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-cerrar]')) d.close(); });
+  });
+  /* formulario: con Formspree si está configurado; si no, abre el correo ya escrito */
+  const formC = $('#form'), fmsg = $('#form-msg');
+  formC && formC.addEventListener('submit', async (e) => {
+    e.preventDefault(); let ok = true;
+    $$('[required]', formC).forEach((i) => { const v = i.type === 'email' ? /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(i.value) : i.value.trim() !== ''; i.setAttribute('aria-invalid', v ? 'false' : 'true'); ok = ok && v; });
+    if (!ok) { fmsg.style.color = '#f87171'; fmsg.textContent = es() ? 'Revisa los campos marcados.' : 'Please check the highlighted fields.'; return; }
+    const f = new FormData(formC), id = formC.dataset.formspree;
+    if (id) {
+      try { const r = await fetch(`https://formspree.io/f/${id}`, { method: 'POST', body: f, headers: { Accept: 'application/json' } }); if (!r.ok) throw 0;
+        formC.reset(); fmsg.style.color = ''; fmsg.textContent = es() ? 'Mensaje enviado. Te responderé pronto.' : 'Message sent. I’ll get back to you soon.'; return; } catch (err) { /* sigue con el correo */ }
+    }
+    const asunto = encodeURIComponent((es() ? 'Contacto desde el portfolio · ' : 'Portfolio contact · ') + f.get('nombre') + (f.get('empresa') ? ' (' + f.get('empresa') + ')' : ''));
+    const cuerpo = encodeURIComponent(f.get('mensaje') + '\n\n' + f.get('nombre') + ' · ' + f.get('correo'));
+    location.href = `mailto:pcampayo07@gmail.com?subject=${asunto}&body=${cuerpo}`;
+    fmsg.style.color = ''; fmsg.textContent = es() ? 'Se ha abierto tu correo con el mensaje listo para enviar.' : 'Your email app opened with the message ready to send.';
+  });
 
   /* mini demo de RummiKaos: ordenar la escalera del 3 al 8 */
   const fichas = $('#fichas'), msg = $('#demo-msg'), demo = $('.demo');
@@ -257,8 +320,8 @@
   if (out) {
     const L = (txt, cl = '') => { const p = document.createElement('div'); if (cl) p.className = cl; p.innerHTML = txt; out.appendChild(p); out.scrollTop = out.scrollHeight; };
     const T = {
-      help: () => es() ? 'Comandos: <span class="c">sobre</span>, <span class="c">proyectos</span>, <span class="c">stack</span>, <span class="c">cv</span>, <span class="c">contacto</span>, <span class="c">github</span>, <span class="c">idioma</span>, <span class="c">huevos</span>, <span class="c">clear</span>'
-                        : 'Commands: <span class="c">about</span>, <span class="c">projects</span>, <span class="c">stack</span>, <span class="c">cv</span>, <span class="c">contact</span>, <span class="c">github</span>, <span class="c">lang</span>, <span class="c">eggs</span>, <span class="c">clear</span>',
+      help: () => es() ? 'Comandos: <span class="c">sobre</span>, <span class="c">proyectos</span>, <span class="c">stack</span>, <span class="c">cv</span>, <span class="c">contacto</span>, <span class="c">github</span>, <span class="c">idioma</span>, <span class="c">clear</span>'
+                        : 'Commands: <span class="c">about</span>, <span class="c">projects</span>, <span class="c">stack</span>, <span class="c">cv</span>, <span class="c">contact</span>, <span class="c">github</span>, <span class="c">lang</span>, <span class="c">clear</span>',
       sobre: () => es() ? 'Pablo Campayo Viñes. Técnico en sistemas y redes, estudiante de 2.º de DAM en el IES Abastos. 380 h en empresas de España y Grecia.' : 'Pablo Campayo Viñes. Systems and networks technician, second-year DAM student at IES Abastos. 380 h at companies in Spain and Greece.',
       proyectos: () => ['Pauta', 'SplitWallet', 'RummiKaos', 'Champions Elite', 'EGG WARS'].map((p, i) => `<span class="g">0${i + 1}</span> ${p}`).join('\n') + (es() ? '\n<span class="m">Baja hasta el aro para verlos.</span>' : '\n<span class="m">Scroll to the ring to see them.</span>'),
       stack: () => 'Java · Kotlin · Android · SQL · Git · React · TypeScript · Node.js · Linux',
@@ -266,10 +329,9 @@
       contacto: () => '<a href="mailto:pcampayo07@gmail.com">pcampayo07@gmail.com</a>',
       github: () => '<a href="https://github.com/campayoo" target="_blank" rel="noopener">github.com/campayoo</a>',
       idioma: () => { $('#lang').click(); return es() ? 'Idioma: español' : 'Language: English'; },
-      huevos: () => { huevos(); return '🥚🥚🥚'; },
       clear: () => { out.innerHTML = ''; return null; },
     };
-    const ALIAS = { about: 'sobre', projects: 'proyectos', contact: 'contacto', lang: 'idioma', eggs: 'huevos', ayuda: 'help', ls: 'proyectos', whoami: 'sobre' };
+    const ALIAS = { about: 'sobre', projects: 'proyectos', contact: 'contacto', lang: 'idioma', ayuda: 'help', ls: 'proyectos', whoami: 'sobre' };
     const hola = () => L(es() ? 'Hola 👋 Soy la terminal de Pablo. Escribe <span class="c">help</span> para ver qué puedo hacer.' : 'Hi 👋 I\'m Pablo\'s terminal. Type <span class="c">help</span> to see what I can do.', 'm');
     hola();
     form.addEventListener('submit', (e) => {

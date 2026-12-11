@@ -251,7 +251,7 @@
       contacto: () => '<a href="mailto:pcampayo07@gmail.com">pcampayo07@gmail.com</a>',
       github: () => '<a href="https://github.com/campayoo" target="_blank" rel="noopener">github.com/campayoo</a>',
       idioma: () => { $('#lang').click(); return es() ? 'Idioma: español' : 'Language: English'; },
-      jugar: () => { if (!window.__jugar) return '…'; if (matchMedia('(pointer: coarse)').matches && innerWidth < 860) return es() ? 'El juego necesita teclado: pruébalo en un ordenador.' : 'The game needs a keyboard: try it on a computer.'; inp.blur(); window.__jugar(true); return es() ? 'Modo juego activado. Flechas para moverte, ↑ para saltar (doble salto en el aire y trepar por los lados de los bloques), F para disparar, ↓ para dejarte caer, Esc para salir. Busca las 3 fichas.' : 'Game mode on. Arrows to move, ↑ to jump (double jump in the air and climb the sides of blocks), F to shoot, ↓ to drop down, Esc to quit. Find the 3 tiles.'; },
+      jugar: () => { if (!window.__jugar) return '…'; if (matchMedia('(pointer: coarse)').matches && innerWidth < 860) return es() ? 'El juego necesita teclado: pruébalo en un ordenador.' : 'The game needs a keyboard: try it on a computer.'; inp.blur(); window.__jugar(true); return es() ? 'Modo juego activado. Flechas para moverte, ↑ para saltar y mantén ↑ en el aire para volar hacia arriba (también trepas por los lados de los bloques), F para disparar, ↓ para dejarte caer, Esc para salir. Busca las 3 fichas.' : 'Game mode on. Arrows to move, ↑ to jump and hold ↑ in the air to fly upwards (you can also climb the sides of blocks), F to shoot, ↓ to drop down, Esc to quit. Find the 3 tiles.'; },
       salir: () => { window.__jugar && window.__jugar(false); return es() ? 'Modo juego desactivado.' : 'Game mode off.'; },
       clear: () => { out.innerHTML = ''; return null; },
     };
@@ -395,6 +395,7 @@
     g.fillStyle = '#e8590c'; g.beginPath(); g.roundRect(-9, -20, 18, 13, 4); g.fill();
     g.fillStyle = '#f4d3b4'; g.beginPath(); g.roundRect(-8, -30, 16, 12, 5); g.fill();
     g.fillStyle = '#221e19'; g.fillRect(1, -26, 3, 3); g.fillRect(-8, -31, 16, 4);
+    if (P.vuela) { const l = 8 + Math.random() * 8; g.fillStyle = 'rgba(232,89,12,.85)'; g.beginPath(); g.moveTo(-9, -12); g.lineTo(-6, -12 + l); g.lineTo(-3, -12); g.fill(); g.fillStyle = '#ffd2a8'; g.beginPath(); g.moveTo(-8, -12); g.lineTo(-6, -12 + l * 0.5); g.lineTo(-4, -12); g.fill(); g.fillStyle = '#5c5449'; g.fillRect(-11, -20, 5, 10); }
     g.fillStyle = '#221e19'; if (trepa) { g.fillRect(6, -22, 6, 3); g.fillRect(6, -14, 6, 3); } else g.fillRect(6, -16, 7, 3);   // brazos / pistola
     g.restore();
   }
@@ -426,6 +427,9 @@
       const f = bl.find((b) => b.el === P.suelo.el);
       if (f && P.x + P.w > f.x && P.x < f.x + f.w) { P.y = f.y - P.h; P.vy = 0; P.saltos = 0; } else P.suelo = null;
     }
+    // propulsor: mantener ↑ en el aire hace subir al personaje por la web
+    P.vuela = !P.suelo && arriba && !P.pared && P.saltos >= 1;
+    if (P.vuela) P.vy = Math.max(P.vy - 1.45, -8.5);
     if (!P.suelo) {
       const pie0 = P.y + P.h; P.vy = Math.min(P.vy + (P.pared && arriba ? 0 : 0.7), 15); P.y += P.vy; const pie1 = P.y + P.h;
       if (P.vy >= 0 && caida === 0) for (const b of bl) if (P.x + P.w > b.x + 4 && P.x < b.x + b.w - 4 && pie0 <= b.y + 3 && pie1 >= b.y) { P.y = b.y - P.h; P.vy = 0; P.suelo = b; P.saltos = 0; break; }
@@ -434,7 +438,7 @@
     P.paso += Math.abs(P.vx) * 0.25;
     // cámara: el scroll sigue al personaje, también hacia arriba
     const meta = Math.max(0, Math.min(root.scrollHeight - H, P.y - H * 0.55));
-    camY += (meta - camY) * 0.12; if (Math.abs(camY - scrollY) > 0.5) scrollTo(0, camY);
+    camY += (meta - camY) * 0.12; if (Math.abs(camY - scrollY) > 0.5) scrollTo({ top: camY, behavior: 'instant' });
     const vy = P.y - scrollY;   // posición en pantalla
     // disparos
     if (recarga > 0) recarga--;
@@ -531,5 +535,84 @@
     const pedir = () => { if (!pend) { pend = true; requestAnimationFrame(pintar); } };
     addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; pedir(); }, { passive: true });
     addEventListener('scroll', pedir, { passive: true });
+  }
+})();
+
+// ===== luz que sigue al ratón y frases que se subrayan
+(() => {
+  'use strict';
+  const root = document.documentElement, foco = document.getElementById('foco');
+  const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (foco && !calma && matchMedia('(pointer: fine)').matches) {
+    root.classList.add('con-foco'); let x = innerWidth / 2, y = innerHeight * 0.3, cx = x, cy = y, mov = false;
+    addEventListener('pointermove', (e) => { x = e.clientX; y = e.clientY; if (!mov) { mov = true; requestAnimationFrame(paso); } }, { passive: true });
+    function paso() { cx += (x - cx) * 0.12; cy += (y - cy) * 0.12; foco.style.setProperty('--fx', cx.toFixed(0) + 'px'); foco.style.setProperty('--fy', cy.toFixed(0) + 'px'); if (Math.abs(x - cx) + Math.abs(y - cy) > 1) requestAnimationFrame(paso); else mov = false; }
+  }
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('ver'); io.unobserve(e.target); } }), { threshold: 0.6 });
+  document.querySelectorAll('.frase').forEach((f) => io.observe(f));
+})();
+
+// ===== versión 11: hito activo, barra del stack, aro arrastrable, líneas y reloj
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const root = document.documentElement, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const es = () => root.lang !== 'en';
+  /* trayectoria: el hito más cercano al centro de la pantalla es el «actual» */
+  const linea = $('.linea-t'), hitos = $$('.hito');
+  const stack = $('.stack'), pista = $('[data-pista]'), pb = $('#pista-b');
+  let pend = false;
+  function pintar() {
+    pend = false; const H = innerHeight;
+    if (linea && !calma) {
+      const r = linea.getBoundingClientRect(), dentro = r.top < H * 0.55 && r.bottom > H * 0.45;
+      linea.classList.toggle('siguiendo', dentro);
+      let mejor = null, d = 1e9; hitos.forEach((h) => { const hr = h.getBoundingClientRect(), c = Math.abs(hr.top + hr.height / 2 - H * 0.5); if (c < d) { d = c; mejor = h; } });
+      hitos.forEach((h) => h.classList.toggle('actual', dentro && h === mejor));
+    }
+    if (stack && pb) { const p = Math.min(1, Math.max(0, (scrollY - stack.offsetTop) / (stack.offsetHeight - H))); pb.style.transform = `scaleX(${p.toFixed(4)})`; }
+  }
+  const pedir = () => { if (!pend) { pend = true; requestAnimationFrame(pintar); } };
+  addEventListener('scroll', pedir, { passive: true }); addEventListener('resize', pedir); pintar();
+
+  /* aro: se puede arrastrar con el ratón o el dedo (mueve el scroll de la sección) */
+  const escena = $('#escena'), proy = $('.proy');
+  if (escena && proy && !calma) {
+    let x0 = null, y0 = 0, s0 = 0, movido = false;
+    escena.addEventListener('pointerdown', (e) => { if (e.target.closest('a,button')) return; x0 = e.clientX; y0 = e.clientY; s0 = scrollY; movido = false; escena.setPointerCapture(e.pointerId); escena.classList.add('arrastrando'); });
+    escena.addEventListener('pointermove', (e) => {
+      if (x0 === null) return; const dx = e.clientX - x0;
+      if (!movido && Math.abs(dx) < 6) return; movido = true; escena.classList.add('usada');
+      const largo = proy.offsetHeight - innerHeight, paso = largo * 0.84 / 4;   // 4 giros entre 5 tarjetas
+      const y = Math.min(proy.offsetTop + largo, Math.max(proy.offsetTop, s0 - dx * (paso / 260)));
+      scrollTo({ top: y, behavior: 'instant' });
+    });
+    const soltar = () => { x0 = null; escena.classList.remove('arrastrando'); };
+    escena.addEventListener('pointerup', soltar); escena.addEventListener('pointercancel', soltar);
+    addEventListener('scroll', () => { if (scrollY > proy.offsetTop + innerHeight) escena.classList.add('usada'); }, { passive: true });
+  }
+
+  /* párrafos de cabecera que aparecen línea a línea */
+  function partir(p) {
+    $$('.es,.en', p).concat($$('.es,.en', p).length ? [] : [p]).forEach((sp) => {
+      if (getComputedStyle(sp).display === 'none') return;
+      const pal = sp.textContent.trim().split(/\s+/); sp.innerHTML = pal.map((w) => `<span class="w2">${w}</span>`).join(' ');
+      const filas = []; let top = null;
+      $$('.w2', sp).forEach((w) => { const t = w.offsetTop; if (top === null || Math.abs(t - top) > 4) { filas.push([]); top = t; } filas[filas.length - 1].push(w.textContent); });
+      sp.innerHTML = filas.map((f, i) => `<span class="ln"><span style="--i:${i}">${f.join(' ')}</span></span>`).join('');
+    });
+  }
+  if (!calma) {
+    const ps = $$('.stack-cab p,.certs-cab p,.proy .cab p,.hero .pie p');
+    const io = new IntersectionObserver((es2) => es2.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('ver'); io.unobserve(e.target); } }), { threshold: 0.4 });
+    const preparar = () => ps.forEach((p) => { if (p.classList.contains('lineas')) return; partir(p); p.classList.add('lineas'); io.observe(p); });
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(preparar);
+  }
+
+  /* reloj de Torrent en el pie */
+  const reloj = $('#reloj');
+  if (reloj) {
+    const f = () => { try { reloj.textContent = (es() ? 'Hora en Torrent ' : 'Time in Torrent ') + new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }).format(new Date()); } catch (e) {} };
+    f(); setInterval(f, 30000); new MutationObserver(f).observe(root, { attributes: true, attributeFilter: ['lang'] });
   }
 })();

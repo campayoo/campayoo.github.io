@@ -683,3 +683,44 @@ html.jugando .arriba{display:none}
 .firma.ver{opacity:1;transform:none;letter-spacing:-.035em}
 @media (prefers-reduced-motion:reduce){.tit,.stack .sk,.paso > *,.firma,.certs-cab p,.stack-cab p{clip-path:none;opacity:1;transform:none}}
 .firma{margin-bottom:8px}
+
+/* ===== versión 10: detalles con más vida, sin perder la sobriedad ===== */
+/* luz suave que sigue al ratón */
+.foco{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(600px circle at var(--fx,50%) var(--fy,30%),rgba(232,89,12,.075),transparent 60%);opacity:0;transition:opacity .6s}
+html.con-foco .foco{opacity:1}
+main,footer{position:relative;z-index:1}
+/* subrayado de rotulador en las frases clave */
+.frase mark{background:linear-gradient(transparent 62%,rgba(232,89,12,.22) 62%,rgba(232,89,12,.22) 92%,transparent 92%) no-repeat 0 0/0% 100%;color:inherit;transition:background-size 1s var(--ease);padding:0 2px}
+.frase.ver mark{background-size:100% 100%}
+.frase.ver mark:nth-of-type(2){transition-delay:.35s}.frase.ver mark:nth-of-type(3){transition-delay:.7s}
+/* tarjeta activa del aro: se inclina hacia el ratón */
+.carta.activa .det,.carta.activa .foto{transition:transform .4s var(--ease)}
+.carta.activa:hover .foto{transform:scale(1.04)}
+.carta{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.foco{display:none}.frase mark{background-size:100% 100%}}
+
+/* ===== versión 11 ===== */
+/* trayectoria: el hito que estás leyendo se ilumina y los demás se apagan un poco */
+.linea-t.siguiendo .hito.ver{opacity:.45}
+.linea-t.siguiendo .hito.ver.actual{opacity:1;background:rgba(255,255,255,.6);padding-left:18px;padding-right:18px}
+.hito.actual::before{transform:scale(1.35);box-shadow:0 0 0 6px rgba(232,89,12,.15)}
+.hito.actual h3{color:var(--acc)}
+.hito h3{transition:color .4s}
+/* stack: barra que indica cuánto queda por ver */
+.pista-barra{width:min(1160px,100% - 48px);margin:0 auto;height:3px;border-radius:3px;background:var(--line);overflow:hidden}
+.pista-barra b{display:block;height:100%;width:100%;background:var(--acc);transform:scaleX(0);transform-origin:left}
+/* aro arrastrable */
+.escena{cursor:grab;touch-action:pan-y}
+.escena.arrastrando{cursor:grabbing}
+.arrastra{position:absolute;left:50%;top:4px;transform:translateX(-50%);font-size:13px;font-weight:600;color:var(--ink3);display:flex;gap:8px;align-items:center;z-index:2;transition:opacity .5s}
+.arrastra::before,.arrastra::after{content:"";width:22px;height:1px;background:currentColor;opacity:.6}
+.escena.usada .arrastra{opacity:0}
+/* párrafos que aparecen por líneas */
+.lineas .ln{display:block;overflow:hidden}
+.lineas .ln > span{display:block;transform:translateY(105%);transition:transform .9s var(--ease);transition-delay:calc(var(--i) * 90ms)}
+.lineas.ver .ln > span{transform:none}
+/* reloj */
+.reloj{font-variant-numeric:tabular-nums}
+.reloj::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#3fae6a;margin-right:6px;vertical-align:1px;animation:late-r 2s ease-in-out infinite}
+@keyframes late-r{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.lineas .ln > span{transform:none}.linea-t.siguiendo .hito.ver{opacity:1}}
